@@ -56,3 +56,4 @@ docs/notebooklm/shots/
 /android/*.keystore
 .opencode
 /android/*.idsig
+extension/_metadata/

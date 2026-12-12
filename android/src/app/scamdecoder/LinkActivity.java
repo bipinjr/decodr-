@@ -31,9 +31,20 @@ public class LinkActivity extends Activity {
         super.onCreate(b);
         Uri uri = getIntent() == null ? null : getIntent().getData();
         if (uri == null) { finish(); return; }
+        loadKnown();
         List<LinkGuard.Reason> reasons = LinkGuard.reasons(uri.toString());
         if (!LinkGuard.shouldBlock(reasons)) { openInBrowser(uri); return; }
         showWarning(uri, reasons);
+    }
+
+    /** Read the bundled phishing list once per app process (~150k hosts, well under a second). */
+    private void loadKnown() {
+        if (LinkGuard.hasKnown()) return;
+        java.util.HashSet<String> set = new java.util.HashSet<>(200_000);
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open("known-phishing.txt")))) {
+            for (String l; (l = r.readLine()) != null; ) if (!l.isEmpty()) set.add(l);
+        } catch (java.io.IOException e) { return; } // no list: the look-alike rules still run
+        LinkGuard.setKnown(set);
     }
 
     /** Hand the link to a real browser, never back to ourselves (that would loop). */

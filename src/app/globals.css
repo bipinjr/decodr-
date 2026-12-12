@@ -624,3 +624,7 @@ body { background: #050505; }
 @keyframes spot-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .try-cue span, .check-spotlight::before { animation: none; } }
 
+
+/* Guide demo: a tap ripple on the control being shown */
+.tour-tap { animation: tour-tap .7s cubic-bezier(.2,.8,.2,1); }
+@keyframes tour-tap { 0% { box-shadow: 0 0 0 0 rgb(255 31 45 / .75); transform: scale(.97); } 100% { box-shadow: 0 0 0 16px rgb(255 31 45 / 0); transform: scale(1); } }

@@ -34,6 +34,11 @@ public class RulesCheck {
             boolean blocked = LinkGuard.shouldBlock(LinkGuard.reasons(c[0]));
             ok(blocked == c[1].equals("block"), "link guard wrong for " + c[0] + ": blocked=" + blocked);
         }
+        // Known phishing list: listed host and its subdomains block; everything else unchanged.
+        LinkGuard.setKnown(new java.util.HashSet<>(java.util.Arrays.asList("plain-looking-shop.example")));
+        ok(LinkGuard.shouldBlock(LinkGuard.reasons("https://plain-looking-shop.example/")), "listed host must block");
+        ok(LinkGuard.shouldBlock(LinkGuard.reasons("https://pay.plain-looking-shop.example/x")), "subdomain of listed host must block");
+        ok(!LinkGuard.shouldBlock(LinkGuard.reasons("https://example.org/")), "unlisted host must pass");
         System.out.println("rules checks passed");
     }
 }

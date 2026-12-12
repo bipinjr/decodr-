@@ -1,5 +1,6 @@
 const q = new URLSearchParams(location.search);
-const url = q.get("u") || "";
+// Blocks by the phishing lists redirect without the address; the background remembers where this tab was going.
+const url = q.get("u") || await chrome.runtime.sendMessage({ type: "lastNav", tabId: (await chrome.tabs.getCurrent()).id }).catch(() => "") || "";
 const $ = (s) => document.querySelector(s);
 let parsed = null;
 try { parsed = new URL(url); } catch {}
@@ -9,6 +10,7 @@ const host = parsed?.hostname || "";
 let reasons = [];
 try { reasons = JSON.parse(q.get("why") || "[]"); } catch {}
 if (q.get("src") === "feed") reasons = [{ label: "Listed on the live OpenPhish phishing feed right now", weight: 90 }, ...reasons];
+if (q.get("src") === "list") reasons = [{ label: "On a list of known phishing sites (OpenPhish + Phishing Army)", weight: 90 }, ...reasons];
 if (!reasons.length) reasons = [{ label: "Matches known scam patterns", weight: 40 }];
 
 // Address: highlight the part of the host that pretends to be someone else

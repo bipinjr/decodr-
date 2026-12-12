@@ -1,11 +1,13 @@
 // DECODR guard: runs in the background and stops dangerous pages before they load.
-//  1. Known phishing sites (live OpenPhish feed) -> declarativeNetRequest redirect rules (blocked before any request).
+//  1. Known phishing sites -> declarativeNetRequest redirect rules (blocked before any request):
+//     ~150k preloaded at build time (rules/known-phishing.json, scripts/build-blocklist.mjs) + the live OpenPhish feed.
 //  2. Every other top-level page -> offline look-alike checks (guard.js) -> redirect to the warning page.
 if (typeof importScripts === "function") importScripts("guard.js"); // Chrome service worker; Firefox loads guard.js via manifest scripts
 
 const FEED = "https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt";
 const WARNING = chrome.runtime.getURL("warning.html");
-const MAX_RULES = 4500; // stay well under Chrome's dynamic-rule limit
+const MAX_FEED = 20000; // one domain-list rule: no regex, so Chrome's 1,000-regex-rule cap never applies
+const LIVE_ID = 1;
 
 async function settings() {
   const s = await chrome.storage.local.get({ enabled: true, blocked: 0, recent: [] });
@@ -13,23 +15,30 @@ async function settings() {
 }
 
 // ---------- Feed -> blocking rules ----------
+async function knownCount() {
+  try { return (await (await fetch(chrome.runtime.getURL("rules/meta.json"))).json()).count; } catch { return 0; }
+}
+
 async function refreshFeed() {
   const { enabled } = await settings();
+  // The preloaded list follows the on/off switch too.
+  await chrome.declarativeNetRequest.updateEnabledRulesets(enabled ? { enableRulesetIds: ["known-phishing"] } : { disableRulesetIds: ["known-phishing"] }).catch(() => {});
+  if (enabled) chrome.storage.local.get("feedSize").then(async ({ feedSize }) => feedSize || chrome.storage.local.set({ feedSize: await knownCount() }));
   const old = (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id);
   if (!enabled) { await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: old }); return; }
   try {
     const txt = await (await fetch(FEED, { cache: "no-store" })).text();
     const hosts = [...new Set(txt.split("\n").map((l) => { try { return new URL(l.trim()).hostname.replace(/^www\./, ""); } catch { return null; } }).filter(Boolean))]
       .filter((h) => !/(^|\.)(google|microsoft|github|githubusercontent|cloudflare|amazonaws|vercel|netlify|firebaseapp|web\.app|blogspot|wixsite|weebly)\.[a-z.]+$/.test(h)) // never blanket-block shared hosting
-      .slice(0, MAX_RULES);
+      .slice(0, MAX_FEED);
     if (hosts.length < 10) return; // broken feed: keep the old rules
-    const rules = hosts.map((h, i) => ({
-      id: i + 1, priority: 1,
-      action: { type: "redirect", redirect: { regexSubstitution: `${WARNING}?src=feed&u=\\0` } },
-      condition: { regexFilter: `^https?://([a-z0-9-]+\\.)*${h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([/:?#].*)?$`, resourceTypes: ["main_frame"] },
-    }));
+    const rules = [{
+      id: LIVE_ID, priority: 2,
+      action: { type: "redirect", redirect: { extensionPath: "/warning.html?src=feed" } },
+      condition: { requestDomains: hosts, resourceTypes: ["main_frame"] },
+    }];
     await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: old, addRules: rules });
-    await chrome.storage.local.set({ feedSize: rules.length, feedAt: Date.now() });
+    await chrome.storage.local.set({ feedSize: (await knownCount()) + hosts.length, feedAt: Date.now() });
   } catch {
     await chrome.storage.local.set({ feedError: Date.now() }); // offline: keep previous rules, popup says so
   }
@@ -49,7 +58,9 @@ async function guard(tabId, url, extra) {
   return true;
 }
 chrome.webNavigation.onBeforeNavigate.addListener((d) => {
-  if (d.frameId === 0 && /^https?:/.test(d.url)) guard(d.tabId, d.url);
+  if (d.frameId !== 0 || !/^https?:/.test(d.url)) return;
+  chrome.storage.session.set({ [`nav:${d.tabId}`]: d.url }); // list blocks redirect without the address: the warning page reads it here
+  guard(d.tabId, d.url);
 });
 // Hurdle: a safe-looking link can bounce (server 30x / JS) to the real phishing page. Judge where you LAND.
 chrome.webNavigation.onCommitted.addListener((d) => {
@@ -59,6 +70,10 @@ chrome.webNavigation.onCommitted.addListener((d) => {
   (redirected ? guard(d.tabId, d.url, { label: "You were silently redirected here from a different link" }) : Promise.resolve(false))
     .then((blocked) => blocked || chrome.storage.session.set({ [`safe:${d.tabId}`]: d.url })); // last page you were really on, for "Go back""
 });
+// A dead phishing host fails fast (DNS error) and Chrome's error page can overwrite our redirect: warn again on the error.
+chrome.webNavigation.onErrorOccurred.addListener((d) => {
+  if (d.frameId === 0 && /^https?:/.test(d.url) && !/ERR_ABORTED/.test(d.error)) guard(d.tabId, d.url);
+});
 // Server-side redirect hops (30x) never fire onBeforeNavigate and may never commit (dead phishing hosts),
 // so watch the redirect itself and judge the next hop before Chrome follows it.
 chrome.webRequest.onBeforeRedirect.addListener((d) => {
@@ -67,7 +82,7 @@ chrome.webRequest.onBeforeRedirect.addListener((d) => {
 
 // Remember which tab opened which, so "Go back" can return you to it.
 chrome.tabs.onCreated.addListener((t) => t.openerTabId && chrome.storage.session.set({ [`opener:${t.id}`]: t.openerTabId }));
-chrome.tabs.onRemoved.addListener((id) => chrome.storage.session.remove([`opener:${id}`, `safe:${id}`]));
+chrome.tabs.onRemoved.addListener((id) => chrome.storage.session.remove([`opener:${id}`, `safe:${id}`, `nav:${id}`]));
 // Chrome swaps tab ids when a prerendered page is shown: carry "where you were" over to the new id.
 chrome.tabs.onReplaced.addListener(async (added, removed) => {
   const s = await chrome.storage.session.get([`opener:${removed}`, `safe:${removed}`]);
@@ -99,11 +114,18 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     });
   }
   if (msg.type === "allow") {
-    chrome.storage.session.get("allow").then(({ allow = [] }) => chrome.storage.session.set({ allow: [...allow, msg.host] }).then(() => reply(true)));
+    chrome.storage.session.get("allow").then(async ({ allow = [] }) => {
+      await chrome.storage.session.set({ allow: [...allow, msg.host] });
+      // "Open anyway" must beat the list rules too: a higher-priority allow rule, gone when the browser closes.
+      const id = 100000 + allow.length;
+      await chrome.declarativeNetRequest.updateSessionRules({ addRules: [{ id, priority: 9, action: { type: "allow" }, condition: { requestDomains: [msg.host], resourceTypes: ["main_frame"] } }] }).catch(() => {});
+      reply(true);
+    });
     return true;
   }
   if (msg.type === "toggle") refreshFeed();
   if (msg.type === "back") { goBack(msg.tabId); return; }
+  if (msg.type === "lastNav") { chrome.storage.session.get(`nav:${msg.tabId}`).then((s) => reply(s[`nav:${msg.tabId}`] || "")); return true; }
 });
 
 // ---------- Context menu: check a link / text on demand ----------

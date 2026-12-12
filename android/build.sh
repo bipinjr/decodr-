@@ -19,7 +19,7 @@ java -cp out/test RulesCheck
 printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="base_url">%s</string></resources>\n' "$BASE" > out/res/values/strings.xml
 cp ../public/icons/icon-192.png out/res/mipmap/icon.png
 "$BT/aapt2" compile --dir out/res -o out/res.zip
-"$BT/aapt2" link -o out/base.apk -I "$JAR" --manifest AndroidManifest.xml --java out/gen out/res.zip
+"$BT/aapt2" link -o out/base.apk -I "$JAR" --manifest AndroidManifest.xml --java out/gen out/res.zip -A assets ${DEBUG:+--debug-mode}
 
 # 3. Code.
 javac -encoding UTF-8 --release 11 -cp "$JAR" -d out/classes $(find src out/gen -name '*.java')

@@ -50,6 +50,17 @@ public final class LinkGuard {
 
     private LinkGuard() {}
 
+    // ~150k known phishing hosts (assets/known-phishing.txt, built by scripts/build-blocklist.mjs), loaded once.
+    private static volatile java.util.Set<String> known = java.util.Collections.emptySet();
+    public static void setKnown(java.util.Set<String> hosts) { known = hosts; }
+    public static boolean hasKnown() { return !known.isEmpty(); }
+
+    /** The host or any parent domain is on the known phishing list. */
+    static boolean isKnown(String host) {
+        for (String h = host; h.indexOf('.') > 0; h = h.substring(h.indexOf('.') + 1)) if (known.contains(h)) return true;
+        return false;
+    }
+
     private static boolean endsWith(String host, String d) { return host.equals(d) || host.endsWith("." + d); }
 
     /** Every reason this link looks dangerous; empty means nothing suspicious. */
@@ -61,6 +72,7 @@ public final class LinkGuard {
         if (!scheme.equals("http") && !scheme.equals("https") || u.getHost() == null) return out;
         String host = u.getHost().toLowerCase().replaceFirst("^www\\.", "");
         if (LOCAL.matcher(host).matches()) return out; // never interfere with home routers or dev servers
+        if (isKnown(host)) out.add(new Reason("On a list of known phishing sites (OpenPhish + Phishing Army)", 90));
         String tld = host.substring(host.lastIndexOf('.') + 1);
         boolean rawIp = IP.matcher(host).matches(), risky = RISKY_TLDS.contains(tld);
         String pathQuery = (u.getRawPath() == null ? "" : u.getRawPath()) + (u.getRawQuery() == null ? "" : "?" + u.getRawQuery());

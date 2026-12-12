@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         base = getString(R.string.base_url);
         web = new WebView(this);
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true); // test builds only (DEBUG=1 bash build.sh)
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + " DECODR-Android"); // lets the Radar label checks made in the app
