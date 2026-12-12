@@ -22,7 +22,7 @@ const typeDemo = (text: string): Demo => (el) => {
   if (!box) return () => {};
   const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
   let n = 0;
-  const t = setInterval(() => { n = Math.min(text.length, n + 3); set.call(box, text.slice(0, n)); box.dispatchEvent(new Event("input", { bubbles: true })); if (n >= text.length) clearInterval(t); }, 40);
+  const t = setInterval(() => { n = Math.min(text.length, n + 5); set.call(box, text.slice(0, n)); box.dispatchEvent(new Event("input", { bubbles: true })); if (n >= text.length) clearInterval(t); }, 70);
   return () => clearInterval(t);
 };
 // Clicks through tabs one by one and ends back on the first.
@@ -45,11 +45,10 @@ type Step = { target: string; title: string; body: string; demo?: Demo; ms?: num
 
 // Coach marks: each step spotlights a real control on the checker and shows it working.
 export const CHECKER_STEPS: Step[] = [
-  { target: "samples", title: "Try a real scam in one tap", body: "These are messages people in India actually receive. One tap and DECODR takes it apart.", demo: tapCycle("button") },
-  { target: "input", title: "Or paste your own message", body: "Watch: red flags light up while the message is typed. Decode gives the verdict, the tricks used and what to do.", demo: typeDemo("URGENT: Your SBI account will be BLOCKED today. Update KYC now: http://sbi-kyc-update.xyz or call 9876543210"), ms: 6500 },
-  { target: "modes", title: "Got a call, not a text?", body: "Voice catches cloned-voice calls from “relatives”. Screenshot reads text straight from an image.", demo: clickThrough("[role=tab]") },
-  { target: "lang", title: "Answers in 15 Indian languages", body: "Hindi, Tamil, Bengali, Hinglish and more: the verdict comes back in the language you read best.", demo: langDemo,
-    cta: { label: "Decode the demo now", click: '[data-tour="input"] button[type="submit"], [data-tour="input"] button' } },
+  { target: "input", title: "Paste any message", body: "Watch the red flags light up as a scam is typed. Decode gives the verdict, the tricks and what to do.", demo: typeDemo("URGENT: Your SBI account will be BLOCKED today. Update KYC now: http://sbi-kyc-update.xyz or call 9876543210"), ms: 6000 },
+  { target: "modes", title: "Got a call or a screenshot?", body: "Voice catches cloned-voice calls from “relatives”. Screenshot reads the text and any QR code in an image.", demo: clickThrough("[role=tab]", 1200) },
+  { target: "lang", title: "In your language", body: "The verdict comes back in any of 15 Indian languages: Hindi, Tamil, Bengali, Hinglish and more.", demo: langDemo,
+    ms: 7000, cta: { label: "Decode the demo now", click: '[data-tour="input"] button' } },
 ];
 
 // The app opens on /share: walk through what a phone user does there.
@@ -57,7 +56,7 @@ export const APP_STEPS: Step[] = [
   { target: "copy", title: "Copied a link or message?", body: "One tap and DECODR checks whatever is on your clipboard: links, QR text or a whole SMS.", demo: tapCycle("*", 1400) },
   { target: "more", title: "More ways to stay safe", body: "Paste a message, watch the live Scam Radar, or get the browser extension. Tip: share a gallery screenshot straight to DECODR.", demo: tapCycle("a") },
   { target: "demos", title: "See it catch a scam", body: "No suspicious message handy? Watch DECODR take apart a real redirect trap or a fake electricity-cut SMS.", demo: tapCycle("button"),
-    cta: { label: "Watch it catch one", click: '[data-tour="demos"] button:last-child' } },
+    ms: 7000, cta: { label: "Watch it catch one", click: '[data-tour="demos"] button:last-child' } },
 ];
 
 type Box = { top: number; left: number; width: number; height: number };
@@ -67,7 +66,8 @@ export function Tour({ steps = CHECKER_STEPS, storageKey = "decodr-tour-v2" }: {
   const [step, setStep] = useState(-1);
   const [box, setBox] = useState<Box | null>(null);
   const [paused, setPaused] = useState(false);
-  const [left, setLeft] = useState(STEP_MS);
+  const [secs, setSecs] = useState(5);
+  const remaining = useRef({ step: -1, ms: STEP_MS }); // time left on a paused step
   const nextRef = useRef<HTMLButtonElement>(null);
 
   const close = useCallback(() => { try { localStorage.setItem(KEY, "1"); } catch {} setStep(-1); }, [KEY]);
@@ -75,7 +75,8 @@ export function Tour({ steps = CHECKER_STEPS, storageKey = "decodr-tour-v2" }: {
   const go = useCallback((n: number) => {
     if (n >= STEPS.length) return close();
     const i = Math.max(0, n);
-    setStep(i); setLeft(STEPS[i].ms ?? STEP_MS);
+    remaining.current = { step: i, ms: STEPS[i].ms ?? STEP_MS };
+    setStep(i); setSecs(Math.ceil(remaining.current.ms / 1000));
   }, [close, STEPS]);
 
   // Start once, shortly after the first visit loads.
@@ -92,16 +93,17 @@ export function Tour({ steps = CHECKER_STEPS, storageKey = "decodr-tour-v2" }: {
     // Opened with something shared (no home screen to show): wait for a plain visit instead of marking the tour seen.
     if (!el) { if (step === 0) setStep(-1); else go(step + 1); return; }
     // Park the target near the top so the tooltip fits underneath, even on a phone.
-    const center = () => scrollBy({ top: el.getBoundingClientRect().top - 90, behavior: "instant" as ScrollBehavior });
+    const center = (smooth = true) => scrollBy({ top: el.getBoundingClientRect().top - 90, behavior: (smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant") as ScrollBehavior });
     center();
-    const measure = () => { const r = el.getBoundingClientRect(); setBox({ top: r.top, left: r.left, width: r.width, height: r.height }); };
+    let raf = 0; // at most one measurement per frame while the page glides
+    const measure = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; const r = el.getBoundingClientRect(); setBox({ top: r.top, left: r.left, width: r.width, height: r.height }); }); };
     measure();
     // The browser may restore an old scroll position just after load: re-centre if the target got pushed off screen.
-    const fix = setTimeout(() => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { center(); measure(); } }, 400);
+    const fix = setTimeout(() => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { center(false); measure(); } }, 700);
     addEventListener("resize", measure);
     addEventListener("scroll", measure, { passive: true });
     nextRef.current?.focus({ preventScroll: true });
-    return () => { clearTimeout(fix); removeEventListener("resize", measure); removeEventListener("scroll", measure); };
+    return () => { clearTimeout(fix); cancelAnimationFrame(raf); removeEventListener("resize", measure); removeEventListener("scroll", measure); };
   }, [step, go, STEPS]);
 
   // The live demo for this step runs while it is spotlit.
@@ -118,10 +120,11 @@ export function Tour({ steps = CHECKER_STEPS, storageKey = "decodr-tour-v2" }: {
   // Countdown to the next step (shown on the card), paused while the pointer is on it; arrow keys and Esc work too.
   useEffect(() => {
     if (step < 0 || paused) return;
-    if (left <= 0) { go(step + 1); return; }
-    const t = setTimeout(() => setLeft((l) => l - 100), 100);
-    return () => clearTimeout(t);
-  }, [step, paused, left, go]);
+    const start = performance.now(), rem = remaining.current.ms;
+    const done = setTimeout(() => go(step + 1), rem);
+    const tick = setInterval(() => setSecs(Math.max(1, Math.ceil((rem - (performance.now() - start)) / 1000))), 250); // React skips unchanged values
+    return () => { clearTimeout(done); clearInterval(tick); if (remaining.current.step === step) remaining.current.ms = Math.max(0, rem - (performance.now() - start)); }; // only a pause keeps leftover time
+  }, [step, paused, go]);
   useEffect(() => {
     if (step < 0) return;
     const key = (e: KeyboardEvent) => {
@@ -135,7 +138,7 @@ export function Tour({ steps = CHECKER_STEPS, storageKey = "decodr-tour-v2" }: {
 
   if (step < 0 || !box) return null;
   const s = STEPS[step];
-  const total = s.ms ?? STEP_MS, secs = Math.ceil(left / 1000);
+  const total = s.ms ?? STEP_MS;
   const runCta = () => { const sel = s.cta?.click; close(); if (sel) setTimeout(() => document.querySelector<HTMLElement>(sel)?.click(), 50); };
   const pad = 8;
   const below = box.top + box.height + 290 < innerHeight; // 290 ≈ tooltip height + gap on a phone
@@ -148,21 +151,21 @@ export function Tour({ steps = CHECKER_STEPS, storageKey = "decodr-tour-v2" }: {
       {/* Tapping the dimmed page moves on: a tap meant for a card that just auto-advanced must not quit the tour. */}
       <div className="absolute inset-0" onClick={() => go(step + 1)} />
       <div
-        className="coach-spot pointer-events-none absolute rounded-2xl"
-        style={{ top: box.top - pad, left: box.left - pad, width: box.width + pad * 2, height: box.height + pad * 2 }}
+        className="coach-spot pointer-events-none absolute left-0 top-0 rounded-2xl"
+        style={{ transform: `translate3d(${box.left - pad}px, ${box.top - pad}px, 0)`, width: box.width + pad * 2, height: box.height + pad * 2 }}
       />
       <div
         key={step}
-        onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onClick={(e) => e.stopPropagation()}
+        onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onTouchStart={() => setPaused(true)} onClick={(e) => e.stopPropagation()}
         className="card result-in absolute overflow-hidden p-0 shadow-2xl"
         style={{ width: tipW, left: tipLeft, ...(below ? { top: box.top + box.height + pad + 14 } : { bottom: innerHeight - box.top + pad + 14 }) }}
       >
-        <div className="h-1 bg-white/10"><div className="h-full bg-teal transition-[width] duration-100 ease-linear" style={{ width: `${100 - (left / total) * 100}%` }} /></div>
+        <div className="h-1 bg-white/10"><div className="tour-bar h-full bg-teal" style={{ ["--ms" as string]: `${total}ms`, animationPlayState: paused ? "paused" : "running" }} /></div>
         <div className="p-5">
           <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em]">
             <span className="text-teal">Step {step + 1} of {STEPS.length}</span>
             <span className="flex items-center gap-1.5 text-ink-soft" aria-live="off">
-              <svg viewBox="0 0 20 20" className="h-4 w-4 -rotate-90" aria-hidden><circle cx="10" cy="10" r="8" fill="none" stroke="rgb(255 255 255 / .15)" strokeWidth="2.5" /><circle cx="10" cy="10" r="8" fill="none" stroke="var(--red)" strokeWidth="2.5" strokeDasharray="50.3" strokeDashoffset={50.3 * (1 - left / total)} /></svg>
+              <svg viewBox="0 0 20 20" className="h-4 w-4 -rotate-90" aria-hidden><circle cx="10" cy="10" r="8" fill="none" stroke="rgb(255 255 255 / .15)" strokeWidth="2.5" /><circle className="tour-ring" cx="10" cy="10" r="8" fill="none" stroke="var(--red)" strokeWidth="2.5" strokeDasharray="50.3" style={{ ["--ms" as string]: `${total}ms`, animationPlayState: paused ? "paused" : "running" }} /></svg>
               {paused ? "Paused" : step + 1 === STEPS.length ? `Ends in ${secs}s` : `Next in ${secs}s`}
             </span>
           </div>

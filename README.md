@@ -1,32 +1,42 @@
 <div align="center">
 
-<img src="public/icons/icon-192.png" width="96" alt="DECODR logo" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:050505,45:7a0910,100:ff1f2d&height=210&section=header&text=DECODR&fontSize=78&fontColor=ffffff&fontAlignY=36&desc=Check%20before%20you%20tap.&descSize=22&descAlignY=58&animation=fadeIn" width="100%" alt="DECODR: check before you tap" />
 
-# DECODR
+<a href="https://decodrjr.vercel.app"><img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=20&duration=2600&pause=700&color=FF1F2D&center=true&vCenter=true&width=720&lines=Paste+a+suspicious+message.+Get+the+verdict+in+~3s.;Every+trick+named%2C+in+15+Indian+languages.;149%2C000%2B+phishing+sites+blocked+before+they+load.;Android+%C2%B7+Web+%C2%B7+Extension+%C2%B7+Telegram+bot." alt="What DECODR does" /></a>
 
-### Check before you tap.
+<br/>
 
-**Paste any suspicious message, link, QR code, screenshot or voice note.<br/>DECODR shows every trick it uses, in your own language, in about 3 seconds.**
-
-<a href="https://decodrjr.vercel.app"><img src="https://img.shields.io/badge/▶_Live_demo-decodrjr.vercel.app-ff1f2d?style=for-the-badge" alt="Live demo" /></a>
+<a href="https://decodrjr.vercel.app"><img src="https://img.shields.io/badge/▶_Try_it_live-decodrjr.vercel.app-ff1f2d?style=for-the-badge" alt="Live demo" /></a>
 <a href="https://decodrjr.vercel.app/downloads/decodr.apk"><img src="https://img.shields.io/badge/Android-Download_APK-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Android APK" /></a>
 <a href="https://t.me/decodrBOT"><img src="https://img.shields.io/badge/Telegram-@decodrBOT-26a5e4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram bot" /></a>
 <a href="https://decodrjr.vercel.app/extension"><img src="https://img.shields.io/badge/Chrome_·_Firefox-Extension-4285f4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Browser extension" /></a>
 
-<img src="https://img.shields.io/badge/accuracy-96.7%25-22c55e?style=flat-square" alt="Accuracy 96.7%" />
-<img src="https://img.shields.io/badge/scams_caught-30%2F30-22c55e?style=flat-square" alt="30 of 30 scams caught" />
-<img src="https://img.shields.io/badge/phishing_sites_blocked-149%2C000%2B-ff1f2d?style=flat-square" alt="149,000+ phishing sites" />
-<img src="https://img.shields.io/badge/languages-15_Indian-f59e0b?style=flat-square" alt="15 Indian languages" />
+<br/><br/>
+
+<a href="https://decodrjr.vercel.app"><img src="docs/screens/hero.png" width="92%" alt="DECODR on desktop and on an Android phone, both flagging a scam" /></a>
+
+<br/><br/>
+
+<table>
+<tr>
+<td align="center" width="25%"><h2>96.7%</h2><sub>accuracy on 60 real Indian messages</sub></td>
+<td align="center" width="25%"><h2>30 / 30</h2><sub>scams caught, none missed</sub></td>
+<td align="center" width="25%"><h2>149k+</h2><sub>phishing sites blocked offline</sub></td>
+<td align="center" width="25%"><h2>~3 s</h2><sub>to a verdict, in 15 languages</sub></td>
+</tr>
+</table>
+
 <img src="https://img.shields.io/badge/Next.js-15-000?style=flat-square&logo=nextdotjs" alt="Next.js 15" />
+<img src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white" alt="React 19" />
 <img src="https://img.shields.io/badge/Groq-gpt--oss--120b-f55036?style=flat-square" alt="Groq" />
+<img src="https://img.shields.io/badge/Supabase-radar-3ecf8e?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+<img src="https://img.shields.io/badge/Vercel-deployed-000?style=flat-square&logo=vercel" alt="Vercel" />
 
 **HACKSPARK 2026** · Team **Quantum Crew** (Bipin A · Dhanushree · Amulya · Mahima) · Track: **FinTech & Business Innovation**
 
-[The problem](#-the-problem) · [See it work](#-see-it-work) · [Every surface](#-one-brain-five-places-to-meet-it) · [How it decides](#-how-a-verdict-is-made) · [Accuracy](#-accuracy-we-publish-our-mistakes) · [Run it](#-run-it-locally)
+[The problem](#-the-problem) · [Watch it work](#-watch-it-work) · [Every surface](#-one-brain-five-places-to-meet-it) · [How it decides](#-how-a-verdict-is-made) · [Accuracy](#-accuracy-we-publish-our-mistakes) · [Run it](#-run-it-locally)
 
 </div>
-
----
 
 ## 🚨 The problem
 
@@ -37,29 +47,35 @@ Most of it starts with **one message**: a fake KYC alert, a "digital arrest" cal
 
 Reporting fast **does** work. The 1930 helpline saved **₹11,158 crore** up to 30 June 2026. DECODR gets people to that point in seconds, before they tap.
 
-## 🎬 See it work
+## 🎬 Watch it work
 
 <table>
 <tr>
-<td width="34%" align="center" valign="top">
-<img src="docs/screens/guide-demo.gif" width="260" alt="Guided demo: DECODR types a scam, flags light up, verdict appears" /><br/>
-<sub><b>The first-visit guide does the demo itself.</b><br/>Each step spotlights a real feature, then uses it while you watch: it types a scam, flips languages and decodes it. The countdown is visible and Skip is always one tap away.</sub>
-</td>
-<td valign="top">
+<th width="33%">🌐 Web: the guide runs the demo</th>
+<th width="33%">📱 Android: a scam SMS, decoded</th>
+<th width="34%">🧩 Extension: phishing blocked</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/screens/guide-demo.gif" width="250" alt="The web guide types a scam, red flags light up, the verdict appears" /></td>
+<td align="center" valign="top"><img src="docs/screens/app-demo.gif" width="230" alt="The Android app checks a fake electricity-cut SMS and returns SCAM 80" /></td>
+<td align="center" valign="top"><img src="docs/screens/ext-demo.gif" width="300" alt="The extension stops a look-alike SBI site before it loads" /></td>
+</tr>
+<tr>
+<td valign="top"><sub>Three steps on first visit. Each one spotlights a real feature, then <b>uses it while you watch</b>: types a scam, flips languages, decodes it. Skip is always one tap away.</sub></td>
+<td valign="top"><sub>Recorded on a real phone (Vivo V2239). One tap on a demo SMS, and DECODR names the trick: a fake power-cut threat to make you call a "lineman".</sub></td>
+<td valign="top"><sub><code>sbi-kyc-update.xyz</code> never loads. The warning names the bank it imitates and why, with "Open anyway" tucked behind a fold.</sub></td>
+</tr>
+</table>
 
 <img src="docs/screens/verdict.png" alt="A live verdict: SCAM, 87/100, fake KYC" />
 
-Every check returns:
-
-- 🟥 **A verdict:** *Scam* · *Be careful* · *Looks genuine*, with a **0–100 risk score**
-- 🖍️ **The message marked in red pen:** the exact words doing the damage
-- 🧠 **Each trick named** and mapped to one of the **7 scam principles** (Stajano & Wilson, 2011): time pressure, authority, need & greed, distraction, kindness, herd, shame
-- 🎯 **What they're after**, **what to do now** (call 1930, report at cybercrime.gov.in), and **one lesson** to spot the next one
-- 🗣️ All of it in **15 Indian languages**, with read-aloud and a one-tap *Warn my family on WhatsApp*
-
-</td>
-</tr>
-</table>
+> [!TIP]
+> **Every check returns the same five things:**
+> 🟥 a verdict (*Scam* · *Be careful* · *Looks genuine*) with a **0–100 risk score** ·
+> 🖍️ the message **marked in red pen** where it does damage ·
+> 🧠 each trick **named and mapped** to one of the 7 scam principles (Stajano & Wilson, 2011) ·
+> 🎯 **what to do now** (call 1930, report at cybercrime.gov.in) plus one lesson for next time ·
+> 🗣️ all of it in **15 Indian languages**, with read-aloud and *Warn my family on WhatsApp*.
 
 ## 📱 One brain, five places to meet it
 

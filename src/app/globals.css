@@ -612,9 +612,12 @@ body { background: #050505; }
 }
 
 /* First-visit guide: fills once per step */
-.tour-bar { width: 0; animation: tour-fill var(--ms, 3000ms) linear forwards; }
-@keyframes tour-fill { to { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .tour-bar { animation: none; width: 100%; } }
+/* Guide countdown: transform / dash only, so it runs on the compositor with no React re-render */
+.tour-bar { transform-origin: left; animation: tour-fill var(--ms, 5000ms) linear forwards; will-change: transform; }
+@keyframes tour-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tour-ring { animation: tour-ring var(--ms, 5000ms) linear forwards; }
+@keyframes tour-ring { from { stroke-dashoffset: 50.3; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .tour-bar, .tour-ring { animation: none; } }
 
 /* Pull the eye from the hero down to the checker */
 .try-cue span { animation: cue-bob 1.4s ease-in-out infinite; }
