@@ -34,7 +34,7 @@
 
 **HACKSPARK 2026** · Team **Quantum Crew** (Bipin A · Dhanushree · Amulya · Mahima) · Track: **FinTech & Business Innovation**
 
-[The problem](#-the-problem) · [Watch it work](#-watch-it-work) · [Every surface](#-one-brain-five-places-to-meet-it) · [How it decides](#-how-a-verdict-is-made) · [Accuracy](#-accuracy-we-publish-our-mistakes) · [Run it](#-run-it-locally)
+[The problem](#-the-problem) · [Watch it work](#-watch-it-work) · [Every surface](#-one-brain-five-places-to-meet-it) · [How it decides](#-how-a-verdict-is-made) · [Accuracy](#-accuracy-we-publish-our-mistakes) · [Run it](#-run-it-locally) · [Team](#-team-quantum-crew)
 
 </div>
 
@@ -263,6 +263,23 @@ node scripts/eval.mjs http://localhost:3000    # 60-message accuracy run
 - ✂️ Only *Scam* or *Be careful* verdicts reach the Radar, and only after phone numbers, OTPs, account numbers, emails and UPI IDs are stripped.
 - 🧱 Link checks refuse private and internal addresses.
 - 🔑 No accounts, no tracking, no ads.
+
+## 👥 Team Quantum Crew
+
+<div align="center">
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="https://ui-avatars.com/api/?name=Bipin+A&background=ff1f2d&color=fff&size=128&rounded=true&bold=true" width="88" alt="Bipin A" /><br/><b>Bipin A</b><br/><sub><a href="https://github.com/bipinjr">@bipinjr</a></sub></td>
+<td align="center" width="25%"><img src="https://ui-avatars.com/api/?name=Dhanushree&background=ff1f2d&color=fff&size=128&rounded=true&bold=true" width="88" alt="Dhanushree" /><br/><b>Dhanushree</b></td>
+<td align="center" width="25%"><img src="https://ui-avatars.com/api/?name=Amulya&background=ff1f2d&color=fff&size=128&rounded=true&bold=true" width="88" alt="Amulya" /><br/><b>Amulya</b></td>
+<td align="center" width="25%"><img src="https://ui-avatars.com/api/?name=Mahima&background=ff1f2d&color=fff&size=128&rounded=true&bold=true" width="88" alt="Mahima" /><br/><b>Mahima</b></td>
+</tr>
+</table>
+
+<sub>HACKSPARK 2026 · FinTech &amp; Business Innovation track</sub>
+
+</div>
 
 ## 📚 Research
 
