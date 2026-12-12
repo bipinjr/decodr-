@@ -1,0 +1,6 @@
+android
+extension
+scripts
+supabase
+*.tsbuildinfo
+dist
