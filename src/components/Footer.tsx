@@ -21,6 +21,7 @@ export function Footer() {
             <li><Link className="inline-block py-2 transition-colors hover:text-white" href="/#check">Check a message</Link></li>
             <li><Link className="inline-block py-2 transition-colors hover:text-white" href="/radar">Scam Radar</Link></li>
             <li><Link className="inline-block py-2 transition-colors hover:text-white" href="/extension">Browser extension</Link></li>
+            <li><Link className="inline-block py-2 transition-colors hover:text-white" href="/accuracy">How accurate is it?</Link></li>
           </ul>
         </div>
         <div>

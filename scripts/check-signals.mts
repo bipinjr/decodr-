@@ -14,4 +14,9 @@ assert.ok(ruleScore(detectSignals(otp)) < 35, "genuine OTP should stay low on ru
 const hindi = "आपका बिजली कनेक्शन आज रात काट दिया जाएगा। तुरंत संपर्क करें 8123456789";
 assert.ok(detectSignals(hindi).length >= 2, "Hindi rules should fire");
 
+// A bank's toll-free 1800 number is not "an unknown mobile number"; a real mobile still is.
+const callback = (t: string) => detectSignals(t).some((x) => x.id === "callback");
+assert.ok(!callback("Not you? Call 18002586161 -SBI"), "toll-free number read as a mobile");
+assert.ok(callback("call 9876543210 now"), "mobile callback missed");
+
 console.log("signals: all checks passed;", hits.length, "highlights on KYC sample");

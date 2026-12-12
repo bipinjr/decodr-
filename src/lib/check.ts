@@ -1,5 +1,5 @@
 import { groq, CHAT_MODELS as MODELS } from "@/lib/groq";
-import { detectSignals, ruleScore, type Signal } from "@/lib/signals";
+import { detectSignals, ruleScore, officialHosts, type Signal } from "@/lib/signals";
 import { type Analysis } from "@/lib/shared";
 import { PRINCIPLE_IDS, type PrincipleId } from "@/lib/principles";
 
@@ -23,6 +23,9 @@ Analyze how the message tries to manipulate the reader. Be precise: for each tac
 - a transaction or card-spend alert that says to call customer care if it wasn't you (no link, no request for details)
 - a card blocked or account update that you requested, or that tells you to visit your branch in person
 - reminders whose only link is an official domain (listed as "Official links" below), with no payment or credential request
+- a bank alert that gives a toll-free 1800 / 1860 customer-care number for "not you?" cases (that is the bank's own helpline, not an unknown number)
+- a ride or delivery PIN/OTP you say out loud to the driver or agent who is physically with you (Uber, Ola, Rapido, Swiggy, Zomato, Amazon): giving it in person is the normal flow
+- a status or confirmation message (request completed, order shipped, refund processed, booking confirmed) that asks you to do nothing risky
 Scams ask you to click an unofficial link, share a secret, pay, install an app, call an unknown number, or keep quiet, usually under pressure.
 
 Reply with ONLY a JSON object:
@@ -89,10 +92,10 @@ export async function checkText(text: string, language: string): Promise<Analysi
           { role: "system", content: SYSTEM.replace("{LANG}", LANG_HINT[language] ?? language) },
           {
             role: "user",
-            content: `Rule-engine evidence (deterministic, may include false positives):\n${evidence}\n\n<message>\n${text.replace(/<\/?message>/gi, "")}\n</message>`, // a message must not close its own data tag
+            content: `Rule-engine evidence (deterministic, may include false positives):\n${evidence}\n\nOfficial links (verified official domains found in the message): ${officialHosts(text).join(", ") || "none"}\n\n<message>\n${text.replace(/<\/?message>/gi, "")}\n</message>`, // a message must not close its own data tag
           },
         ],
-      });
+      }, { timeout: 11_000, maxRetries: 0 }); // two tries plus rule fallback must fit Vercel's 30 s limit
       const j = JSON.parse(res.choices[0]?.message?.content ?? "{}");
       const ai = Math.max(0, Math.min(100, Math.round(Number(j.risk) || 0)));
       // Rules are evidence-for only: they can raise the AI score, never drag it down

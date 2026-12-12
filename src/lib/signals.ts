@@ -108,7 +108,7 @@ const RULES: Rule[] = [
     id: "callback",
     label: "Pushes you to call an unknown number",
     weight: 8,
-    re: /\b(call|contact|whatsapp)\b[^.\n]{0,25}(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/gi,
+    re: /\b(call|contact|whatsapp)\b[^.\n]{0,25}(\+?91[\s-]?)?(?<!\d)[6-9]\d{4}[\s-]?\d{5}\b/gi, // (?<!\d): don't read the tail of a toll-free 1800 number as a mobile
   },
   // Hindi (Devanagari): no , JS word boundaries are ASCII-only. Same ids, so de-dupe merges them.
   { id: "urgency", label: "Manufactured urgency", weight: 12, re: /(तुरंत|आज ही|आज रात|अभी तुरंत|जल्दी करें)/g },
@@ -117,7 +117,7 @@ const RULES: Rule[] = [
   { id: "kyc", label: "Fake KYC / identity update", weight: 15, re: /(केवाईसी|पैन कार्ड अपडेट|आधार अपडेट|आधार लिंक)/g },
   { id: "authority", label: "Impersonates police / govt agency", weight: 22, re: /(पुलिस|सीबीआई|गिरफ्तारी|वारंट|कस्टम विभाग)/g },
   { id: "prize", label: "Too-good-to-be-true reward", weight: 14, re: /(लॉटरी|इनाम|आपने जीत)/g },
-  { id: "callback", label: "Pushes you to call an unknown number", weight: 8, re: /(संपर्क|कॉल)[^।\n]{0,40}[6-9]\d{9}/g },
+  { id: "callback", label: "Pushes you to call an unknown number", weight: 8, re: /(संपर्क|कॉल)[^।\n]{0,40}(?<!\d)[6-9]\d{9}(?!\d)/g },
 ];
 
 const URL_RE = /\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?)/gi;

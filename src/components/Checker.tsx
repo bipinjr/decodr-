@@ -34,7 +34,12 @@ export function Checker({ children, heading: H = "h1" }: { children?: React.Reac
     const take = () => {
       try {
         const t = sessionStorage.getItem("scamdecoder-prefill");
-        if (t) { sessionStorage.removeItem("scamdecoder-prefill"); setText(t); analyze(t, "text"); return; }
+        if (t) {
+          sessionStorage.removeItem("scamdecoder-prefill"); setText(t); analyze(t, "text");
+          // Arriving from a share or a demo: jump past the intro so the phone shows the check running.
+          requestAnimationFrame(() => document.getElementById("msg")?.scrollIntoView({ block: "center" }));
+          return;
+        }
         // The app could not get the screenshot read on the server (busy): read it here, on the phone, like the Screenshot tab.
         const img = sessionStorage.getItem("scamdecoder-prefill-image");
         if (img) { sessionStorage.removeItem("scamdecoder-prefill-image"); setMode("image"); fetch(img).then((r) => r.blob()).then((b) => readImage(new File([b], "shared.jpg", { type: b.type || "image/jpeg" }))); }
@@ -42,10 +47,7 @@ export function Checker({ children, heading: H = "h1" }: { children?: React.Reac
     };
     take();
     addEventListener("decodr-prefill", take);
-    // The first-visit guide's "Try it now" opens the tab it was showing.
-    const pick = (e: Event) => setMode((e as CustomEvent<Mode>).detail);
-    addEventListener("decodr-mode", pick);
-    return () => { removeEventListener("decodr-prefill", take); removeEventListener("decodr-mode", pick); };
+    return () => removeEventListener("decodr-prefill", take);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [language, setLanguage] = useState("English");
   const [stage, setStage] = useState<Stage>("idle");
@@ -203,7 +205,7 @@ QR code in this image contains: ${found}` : extracted;
           </ul>
           <div>
             <p className="mb-3 mt-10 text-sm font-medium text-ink-soft">Try a message people in India really receive</p>
-            <div className="flex flex-wrap gap-2">
+            <div data-tour="samples" className="flex flex-wrap gap-2">
               {SAMPLES.map((s) => (
                 <button
                   key={s.label}
@@ -225,12 +227,12 @@ QR code in this image contains: ${found}` : extracted;
               <div className="phone-notch" aria-hidden />
               <div className="flex items-center gap-3 border-b hairline bg-white/[0.03] px-4 pb-3 pt-2">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 font-bold text-ink-soft" aria-hidden>?</span>
-                <div className="leading-tight">
-                  <p className="font-semibold text-white">+91 98XXX XXXXX</p>
+                <div className="min-w-0 leading-tight">
+                  <p className="whitespace-nowrap font-semibold text-white">+91 98XXX XXXXX</p>
                   <p className="text-sm text-ink-soft">Not in your contacts</p>
                 </div>
                 {text.trim() && mode === "text" && (
-                  <span className={`ml-auto rounded-full px-2.5 py-1 text-sm font-bold ${liveCount ? "bg-red-wash text-red" : "bg-green-wash text-green"}`} aria-live="polite">
+                  <span className={`ml-auto shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-bold ${liveCount ? "bg-red-wash text-red" : "bg-green-wash text-green"}`} aria-live="polite">
                     {liveCount ? `${liveCount} red flag${liveCount > 1 ? "s" : ""}` : "no flags yet"}
                   </span>
                 )}
@@ -262,7 +264,7 @@ QR code in this image contains: ${found}` : extracted;
 
               {/* Compose */}
               <div className="border-t hairline bg-sheet p-3">
-                <div role="tablist" aria-label="How did you get it?" className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-white/[0.05] p-1 text-[0.92rem]">
+                <div data-tour="modes" role="tablist" aria-label="How did you get it?" className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-white/[0.05] p-1 text-[0.92rem]">
                   {([["text", "Message"], ["voice", "Voice"], ["image", "Screenshot"]] as const).map(([m, label]) => (
                     <button
                       key={m} role="tab" aria-selected={mode === m}
@@ -275,7 +277,7 @@ QR code in this image contains: ${found}` : extracted;
                 </div>
 
                 {mode === "text" && (
-                  <div className="flex items-end gap-2">
+                  <div data-tour="input" className="flex items-end gap-2">
                     <label htmlFor="msg" className="sr-only">The message you received</label>
                     <textarea
                       id="msg" value={text} rows={3} maxLength={4000}
@@ -327,7 +329,7 @@ QR code in this image contains: ${found}` : extracted;
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-center gap-3 px-2">
+          <div data-tour="lang" className="mt-4 flex items-center justify-center gap-3 px-2">
             <label htmlFor="lang" className="whitespace-nowrap text-sm text-ink-soft">Explain in</label>
             <select id="lang" value={language} onChange={(e) => setLanguage(e.target.value)} className="min-w-0 max-w-[13rem] flex-1 rounded-xl border border-white/12 bg-sheet px-3 py-2 font-semibold text-ink">
               {LANGUAGES.map((l) => <option key={l} value={l}>{LANGUAGE_NATIVE[l] ?? l}</option>)}

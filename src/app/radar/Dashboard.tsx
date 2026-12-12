@@ -40,23 +40,25 @@ function Bars({ rows, label }: { rows: { label: string; n: number }[]; label: st
 }
 
 function Columns({ days }: { days: { day: string; n: number }[] }) {
-  // Fill gaps so all 14 days show, oldest to newest
+  // Fill gaps between days, oldest to newest
   const map = new Map(days.map((d) => [d.day.slice(0, 10), d.n]));
-  const series = Array.from({ length: 14 }, (_, i) => {
+  const all = Array.from({ length: 14 }, (_, i) => {
     const d = new Date(Date.now() - (13 - i) * 86400000);
     const key = d.toISOString().slice(0, 10);
     return { key, label: d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }), n: map.get(key) ?? 0 };
   });
+  // Start at the first day with reports (at least yesterday), so the chart has no long empty run.
+  const first = all.findIndex((s) => s.n > 0);
+  const series = all.slice(Math.min(first < 0 ? 12 : first, 12));
   const max = Math.max(1, ...series.map((s) => s.n));
   return (
     <>
-      <div className="flex h-44 items-end gap-1.5" aria-hidden>
+      <div className="flex h-48 items-end gap-1.5" aria-hidden>
         {series.map((s, i) => (
           <div key={s.key} className="group relative flex h-full flex-1 flex-col justify-end">
-            <span className="pointer-events-none absolute -top-7 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border hairline bg-sheet px-2 py-0.5 font-mono text-xs text-ink opacity-0 transition group-hover:opacity-100">
-              {s.label}: {s.n}
-            </span>
-            <span className="col-grow block rounded-t-[4px] bg-teal/80 transition group-hover:bg-teal" style={{ height: `${Math.max(2, (s.n / max) * 100)}%`, "--i": i } as CSSProperties} />
+            {/* Counts printed on the bars: phones can't hover. */}
+            <span className="mb-1 text-center font-mono text-xs font-semibold text-ink">{s.n}</span>
+            <span className="col-grow block rounded-t-[4px] bg-teal/80 transition group-hover:bg-teal" style={{ height: `${Math.max(2, (s.n / max) * 88)}%`, "--i": i } as CSSProperties} />
           </div>
         ))}
       </div>
@@ -64,7 +66,7 @@ function Columns({ days }: { days: { day: string; n: number }[] }) {
         <span>{series[0].label}</span><span>today</span>
       </div>
       <table className="sr-only">
-        <caption>Reports per day, last 14 days</caption>
+        <caption>Reports per day</caption>
         <tbody>{series.map((s) => <tr key={s.key}><th scope="row">{s.label}</th><td>{s.n}</td></tr>)}</tbody>
       </table>
     </>
@@ -156,7 +158,7 @@ export function Dashboard() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Panel title="Reports per day" sub="Last 14 days. Hover a bar for the count.">
+        <Panel title="Reports per day" sub="Since the first report.">
           <Columns days={s.by_day} />
         </Panel>
         <Panel title="Most reported scam types" sub="Scam and suspicious verdicts only">

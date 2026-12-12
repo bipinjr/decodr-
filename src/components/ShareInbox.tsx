@@ -60,11 +60,16 @@ export function ShareInbox() {
       {inbox.kind === "empty" && (
         <>
           <p className="mt-5 text-lg text-ink-soft">On WhatsApp, SMS or any browser, long-press a link or a QR screenshot, tap <b className="text-ink">Share</b>, then choose <b className="text-ink">DECODR</b>. Or copy it and tap below.</p>
-          <button onClick={fromClipboard} className="btn-primary mt-8 w-full rounded-xl px-5 py-3 text-base font-semibold">Check what I copied</button>
+          <button data-tour="copy" onClick={fromClipboard} className="btn-primary mt-8 min-h-14 w-full rounded-xl px-5 py-3 text-base font-semibold">Check what I copied</button>
           {clipErr && <p className="mt-3 text-red" role="alert">{clipErr}</p>}
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          <p className="mb-2 mt-6 text-sm font-medium text-ink-soft">Nothing to share right now? Try a demo:</p>
+          <div data-tour="demos" className="grid gap-2 sm:grid-cols-2">
+            <button onClick={() => setInbox({ kind: "link", url: `${location.origin}/lab/go` })} className="min-h-12 rounded-xl border border-dashed border-red/50 px-4 py-3 text-[0.95rem] font-semibold text-red transition hover:border-red hover:bg-red/[0.06]">▶ Scam link: 3 redirects + fake login</button>
+            <button onClick={() => setInbox({ kind: "text", text: "Your electricity will be cut tonight at 9:30 PM as last month's bill is not updated. Call officer Rakesh on 98XXXXXX21 immediately. -BSES" })} className="min-h-12 rounded-xl border border-dashed border-red/50 px-4 py-3 text-[0.95rem] font-semibold text-red transition hover:border-red hover:bg-red/[0.06]">▶ Scam message: electricity cut</button>
+          </div>
+          <div data-tour="more" className="mt-6 grid gap-3 sm:grid-cols-3">
             {[["/#check", "Check a message"], ["/radar", "Scam Radar"], ["/extension", "Browser extension"]].map(([h, t]) => (
-              <Link key={h} href={h} className="btn-ghost flex items-center justify-center rounded-xl px-4 py-2.5 text-center text-[0.95rem] font-medium">{t}</Link>
+              <Link key={h} href={h} className="btn-ghost flex min-h-12 items-center justify-center rounded-xl px-4 py-3 text-center text-[0.95rem] font-medium">{t}</Link>
             ))}
           </div>
         </>
@@ -78,6 +83,11 @@ export function ShareInbox() {
             <p className="whitespace-pre-wrap text-ink-soft">{inbox.text.slice(0, 600)}</p>
             <Link href="/check" onClick={() => { try { sessionStorage.setItem("scamdecoder-prefill", inbox.text.slice(0, 4000)); } catch {} }} className="btn-primary mt-6 inline-flex rounded-2xl px-5 py-3">Decode this message</Link>
           </div>
+        )}
+        {inbox.kind !== "empty" && (
+          <button onClick={() => { setInbox({ kind: "empty" }); scrollTo({ top: 0 }); }} className="btn-ghost mt-6 min-h-12 w-full rounded-xl px-5 py-3 font-semibold">
+            Check something else
+          </button>
         )}
       </div>
     </div>

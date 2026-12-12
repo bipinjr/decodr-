@@ -6,7 +6,7 @@ let client: OpenAI | null = null;
 
 function getGroq(): OpenAI {
   if (!process.env.GROQ_API_KEY) throw new Error("GROQ_API_KEY is not set");
-  client ??= new OpenAI({ apiKey: process.env.GROQ_API_KEY, baseURL: "https://api.groq.com/openai/v1" }); // Groq is OpenAI-compatible
+  client ??= new OpenAI({ apiKey: process.env.GROQ_API_KEY, baseURL: "https://api.groq.com/openai/v1", timeout: 25_000, maxRetries: 1 }); // Groq is OpenAI-compatible
   return client;
 }
 

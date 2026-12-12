@@ -1,91 +1,112 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
-const KEY = "decodr-tour-seen";
-const STEP_MS = 3000;
+const STEP_MS = 4500;
 
-const STEPS = [
-  {
-    mode: "text" as const,
-    tag: "1 · Message",
-    title: "Got a strange SMS or WhatsApp?",
-    body: "Paste it. Red flags light up as you type, then DECODR shows every trick and what to do.",
-    demo: (
-      <p className="text-[0.95rem] leading-relaxed text-ink">
-        Your SBI account will be <mark className="pen-mark live bg-transparent text-inherit">BLOCKED today</mark>. Share the{" "}
-        <mark className="pen-mark live bg-transparent text-inherit">OTP</mark> to update{" "}
-        <mark className="pen-mark live bg-transparent text-inherit">KYC</mark>.
-      </p>
-    ),
-  },
-  {
-    mode: "voice" as const,
-    tag: "2 · Voice clone",
-    title: "A call from “your son” asking for money?",
-    body: "Record it on speaker or upload the voice note. AI-cloned voices use the same tricks, and DECODR catches them.",
-    demo: (
-      <div>
-        <div className="flex h-8 items-end gap-[3px]" aria-hidden>
-          {Array.from({ length: 26 }, (_, i) => <span key={i} className="w-1 animate-pulse rounded-full bg-teal" style={{ height: `${20 + ((i * 37) % 80)}%` }} />)}
-        </div>
-        <p className="mt-2 text-[0.95rem] text-ink">“Papa, it&apos;s me… <mark className="pen-mark live bg-transparent text-inherit">don&apos;t tell Mummy</mark>, send money fast.”</p>
-      </div>
-    ),
-  },
+// Coach marks: each step spotlights a real control on the checker, with a tooltip beside it.
+export const CHECKER_STEPS = [
+  { target: "samples", title: "Try a real scam in one tap", body: "These are messages people in India actually receive. Tap one and watch DECODR take it apart." },
+  { target: "input", title: "Or paste your own message", body: "Red flags light up as you type. Press Decode for the verdict, the tricks used and what to do next." },
+  { target: "modes", title: "Got a call, not a text?", body: "Voice catches cloned-voice calls from “relatives”. Screenshot reads text straight from an image." },
+  { target: "lang", title: "Answers in 15 Indian languages", body: "Pick the language you read best: Hindi, Tamil, Bengali, Hinglish and more." },
 ];
 
-// First-visit guide: two features, ~3 s each, skippable. Shown once per browser.
-export function Tour() {
+// The app opens on /share: walk through what a phone user does there.
+export const APP_STEPS = [
+  { target: "copy", title: "Copied a link or message?", body: "Tap here and DECODR checks whatever is on your clipboard: links, QR text or a whole SMS." },
+  { target: "demos", title: "See it catch a scam", body: "No suspicious message handy? These demos show a real redirect trap and a fake electricity-cut SMS." },
+  { target: "more", title: "More ways to stay safe", body: "Paste a message, watch the live Scam Radar, or get the browser extension. Tip: share a screenshot from your gallery straight to DECODR." },
+];
+
+type Step = { target: string; title: string; body: string };
+type Box = { top: number; left: number; width: number; height: number };
+
+export function Tour({ steps = CHECKER_STEPS, storageKey = "decodr-tour-v2" }: { steps?: Step[]; storageKey?: string }) {
+  const STEPS = steps, KEY = storageKey;
   const [step, setStep] = useState(-1);
-  const skipRef = useRef<HTMLButtonElement>(null);
+  const [box, setBox] = useState<Box | null>(null);
+  const [paused, setPaused] = useState(false);
+  const nextRef = useRef<HTMLButtonElement>(null);
 
+  const close = useCallback(() => { try { localStorage.setItem(KEY, "1"); } catch {} setStep(-1); }, [KEY]);
+  const go = useCallback((n: number) => (n >= STEPS.length ? close() : setStep(Math.max(0, n))), [close, STEPS.length]);
+
+  // Start once, shortly after the first visit loads.
   useEffect(() => {
-    try { if (!localStorage.getItem(KEY)) setStep(0); } catch {}
-  }, []);
+    try { if (localStorage.getItem(KEY)) return; } catch { return; }
+    const t = setTimeout(() => setStep(0), 900);
+    return () => clearTimeout(t);
+  }, [KEY]);
 
-  const close = () => { try { localStorage.setItem(KEY, "1"); } catch {} setStep(-1); };
+  // Bring the target into view and track where it is.
+  useLayoutEffect(() => {
+    if (step < 0) return;
+    const el = document.querySelector<HTMLElement>(`[data-tour="${STEPS[step].target}"]`);
+    // Opened with something shared (no home screen to show): wait for a plain visit instead of marking the tour seen.
+    if (!el) { if (step === 0) setStep(-1); else go(step + 1); return; }
+    // Park the target near the top so the tooltip fits underneath, even on a phone.
+    const center = () => scrollBy({ top: el.getBoundingClientRect().top - 90, behavior: "instant" as ScrollBehavior });
+    center();
+    const measure = () => { const r = el.getBoundingClientRect(); setBox({ top: r.top, left: r.left, width: r.width, height: r.height }); };
+    measure();
+    // The browser may restore an old scroll position just after load: re-centre if the target got pushed off screen.
+    const fix = setTimeout(() => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { center(); measure(); } }, 400);
+    addEventListener("resize", measure);
+    addEventListener("scroll", measure, { passive: true });
+    nextRef.current?.focus({ preventScroll: true });
+    return () => { clearTimeout(fix); removeEventListener("resize", measure); removeEventListener("scroll", measure); };
+  }, [step, go, STEPS]);
 
+  // Auto-advance, paused while the pointer is on the tooltip; arrow keys and Esc work too.
   useEffect(() => {
     if (step < 0) return;
-    skipRef.current?.focus();
-    const t = setTimeout(() => (step + 1 < STEPS.length ? setStep(step + 1) : close()), STEP_MS);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
-    addEventListener("keydown", esc);
-    return () => { clearTimeout(t); removeEventListener("keydown", esc); };
-  }, [step]);
+    const t = paused ? undefined : setTimeout(() => go(step + 1), STEP_MS);
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowRight") go(step + 1);
+      else if (e.key === "ArrowLeft") go(step - 1);
+    };
+    addEventListener("keydown", key);
+    return () => { clearTimeout(t); removeEventListener("keydown", key); };
+  }, [step, paused, go, close]);
 
-  if (step < 0) return null;
+  if (step < 0 || !box) return null;
   const s = STEPS[step];
+  const pad = 8;
+  const below = box.top + box.height + 290 < innerHeight; // 290 ≈ tooltip height + gap on a phone
+  const tipW = Math.min(340, innerWidth - 24);
+  const tipLeft = Math.min(Math.max(12, box.left + box.width / 2 - tipW / 2), innerWidth - tipW - 12);
 
-  function tryIt() {
-    close();
-    dispatchEvent(new CustomEvent("decodr-mode", { detail: s.mode }));
-    document.getElementById("check")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-black/70 p-4 backdrop-blur-sm sm:place-items-center" role="dialog" aria-modal="true" aria-labelledby="tour-title">
-      <div key={step} className="card result-in w-full max-w-md overflow-hidden p-0">
-        <div className="h-1 bg-white/10">
-          <div className="tour-bar h-full bg-teal" style={{ "--ms": `${STEP_MS}ms` } as CSSProperties} />
-        </div>
-        <div className="p-6">
-          <div className="flex items-center justify-between">
-            <p className="claim-stamp">{s.tag}</p>
-            <button ref={skipRef} onClick={close} className="rounded-lg px-3 py-1.5 text-sm font-semibold text-ink-soft hover:bg-white/[0.06] hover:text-white">Skip</button>
-          </div>
-          <h2 id="tour-title" className="mt-4 text-2xl text-white">{s.title}</h2>
-          <p className="mt-2 text-ink-soft">{s.body}</p>
-          <div className="bubble mt-5 w-fit max-w-full bg-chat px-4 py-3" style={{ "--bubble-bg": "var(--color-chat)" } as CSSProperties}>{s.demo}</div>
-          <div className="mt-6 flex items-center justify-between gap-3">
-            <div className="flex gap-1.5" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
-              {STEPS.map((_, i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-6 bg-teal" : "w-1.5 bg-white/25"}`} />)}
-            </div>
-            <button onClick={tryIt} className="btn-primary rounded-xl px-5 py-2.5">Try it now</button>
+  // Portal to <body>: the page-transition wrapper has a transform, which would pin "fixed" to the page, not the screen.
+  return createPortal(
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      {/* Tapping the dimmed page moves on: a tap meant for a card that just auto-advanced must not quit the tour. */}
+      <div className="absolute inset-0" onClick={() => go(step + 1)} />
+      <div
+        className="coach-spot pointer-events-none absolute rounded-2xl"
+        style={{ top: box.top - pad, left: box.left - pad, width: box.width + pad * 2, height: box.height + pad * 2 }}
+      />
+      <div
+        key={step}
+        onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+        className="card result-in absolute overflow-hidden p-0 shadow-2xl"
+        style={{ width: tipW, left: tipLeft, ...(below ? { top: box.top + box.height + pad + 14 } : { bottom: innerHeight - box.top + pad + 14 }) }}
+      >
+        <div className="h-1 bg-white/10"><div className={`tour-bar h-full bg-teal ${paused ? "[animation-play-state:paused]" : ""}`} style={{ ["--ms" as string]: `${STEP_MS}ms` }} /></div>
+        <div className="p-5">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-teal">Step {step + 1} of {STEPS.length}</p>
+          <h2 id="tour-title" className="mt-2 text-xl! text-white">{s.title}</h2>
+          <p className="mt-2 text-[0.95rem] text-ink-soft">{s.body}</p>
+          <div className="mt-5 flex items-center gap-2">
+            <button onClick={close} className="mr-auto rounded-lg px-2 py-2 text-sm font-semibold text-ink-soft hover:text-white">Skip tour</button>
+            {step > 0 && <button onClick={() => go(step - 1)} className="btn-ghost rounded-lg px-4 py-2 text-sm">Back</button>}
+            <button ref={nextRef} onClick={() => go(step + 1)} className="btn-primary rounded-lg px-4 py-2 text-sm">{step + 1 === STEPS.length ? "Got it" : "Next"}</button>
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

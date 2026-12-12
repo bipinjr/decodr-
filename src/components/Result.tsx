@@ -199,7 +199,7 @@ export function Result({
         {result.lesson && (
           <section className="card relative p-6">
             <h3 className="text-xl font-semibold text-white">Remember this for next time</h3>
-            <p className={`${handwritten} mt-3 text-[1.9rem] leading-snug`} style={{ color: v.pen }}>{result.lesson}</p>
+            <p className={`${handwritten} mt-3 text-[1.35rem] leading-snug sm:text-[1.9rem]`} style={{ color: v.pen }}>{result.lesson}</p>
           </section>
         )}
       </div>

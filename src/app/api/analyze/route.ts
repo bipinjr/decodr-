@@ -9,7 +9,7 @@ export const maxDuration = 30;
 export async function POST(req: Request) {
   const slow = limited(req);
   if (slow) return slow;
-  let body: { text?: unknown; language?: unknown; channel?: unknown };
+  let body: { text?: unknown; language?: unknown; channel?: unknown; save?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -25,5 +25,6 @@ export async function POST(req: Request) {
 
   const a = await checkText(text, language);
   const channel = typeof body.channel === "string" ? body.channel : "other";
-  return Response.json({ ...a, reported: await recordCheck(text, a, channel, language) });
+  // save:false lets test runs (scripts/eval.mjs) check messages without adding them to the Radar.
+  return Response.json({ ...a, reported: body.save === false ? false : await recordCheck(text, a, channel, language) });
 }

@@ -70,6 +70,7 @@ export default function Home() {
         <div className="reveal lg:sticky lg:top-28 lg:self-start">
           <h2 className="text-5xl sm:text-6xl">How it reads <em>a message</em></h2>
           <p className="mt-4 text-lg text-ink-soft">Two independent checks, one plain answer. If the AI is ever unavailable, the rule engine still answers.</p>
+          <Link href="/accuracy" className="btn-ghost mt-6 inline-flex rounded-xl px-5 py-3">See every test result, right and wrong →</Link>
         </div>
         <ol className="steps-track relative space-y-16 pl-16">
           <svg className="absolute left-[1.15rem] top-2 h-[calc(100%-1rem)] w-6 overflow-visible" viewBox="0 0 24 100" preserveAspectRatio="none" aria-hidden>

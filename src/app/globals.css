@@ -381,7 +381,7 @@ h1 em, h2 em, h3 em, .serif-em { font-style: italic; }
 .mesh, .grid-bg { display: none; }
 .cursor-glow { position: fixed; left: 0; top: 0; width: 1040px; height: 1040px; z-index: 0; pointer-events: none; will-change: transform;
   transform: translate3d(-2000px, -2000px, 0); background: radial-gradient(circle, rgb(255 31 45 / .07), transparent 50%); }
-body > * { position: relative; z-index: 1; }
+body > :where(:not(.fixed, .sticky)) { position: relative; z-index: 1; } /* portalled overlays (tour, floating button) keep "fixed" / "sticky" */
 .cursor-light { background: radial-gradient(600px circle at var(--cx, 70%) var(--cy, 40%), rgb(255 31 45 / .1), transparent 45%); }
 
 /* Surfaces */

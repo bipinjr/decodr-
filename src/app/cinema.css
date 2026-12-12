@@ -178,3 +178,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .btn-ghost { border-color: #707070 !important; background: #161616 !important; }
 .btn-ghost:hover { border-color: var(--red) !important; }
 a:focus-visible, button:focus-visible, label:focus-within { outline: 2px solid #ff5a63; outline-offset: 3px; }
+
+/* Coach-mark spotlight: dims everything except the highlighted control */
+.coach-spot { box-shadow: 0 0 0 9999px rgb(0 0 0 / .72), 0 0 0 2px var(--red), 0 0 30px 4px rgb(255 31 45 / .45); transition: top .35s var(--ease), left .35s var(--ease), width .35s var(--ease), height .35s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .coach-spot { transition: none; } }
