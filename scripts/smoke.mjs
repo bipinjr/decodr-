@@ -3,7 +3,7 @@
 //      node scripts/smoke.mjs http://localhost:3000
 import { deflateSync } from "node:zlib";
 
-const BASE = (process.argv[2] || "https://scamdecoderjr.vercel.app").replace(/\/$/, "");
+const BASE = (process.argv[2] || "https://decodrjr.vercel.app").replace(/\/$/, "");
 let failed = 0;
 const ok = (name, pass, info = "") => { if (!pass) failed++; console.log(`${pass ? "PASS" : "FAIL"}  ${name}${info ? "  (" + info + ")" : ""}`); };
 const time = async (f) => { const t = Date.now(); const r = await f(); return [r, ((Date.now() - t) / 1000).toFixed(1) + "s"]; };

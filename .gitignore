@@ -55,3 +55,4 @@ docs/notebooklm/shots/
 /android/*.apk
 /android/*.keystore
 .opencode
+/android/*.idsig

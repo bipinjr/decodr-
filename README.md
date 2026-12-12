@@ -4,7 +4,7 @@
 
 HACKSPARK 2026 · Team Quantum Crew · Track: FinTech & Business Innovation · Updated 11 Dec 2026
 
-Live demo: https://scamdecoderjr.vercel.app
+Live demo: https://decodrjr.vercel.app
 
 ## The problem
 

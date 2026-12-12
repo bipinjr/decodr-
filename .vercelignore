@@ -1,6 +1,6 @@
-android
-extension
-scripts
-supabase
+/android
+/extension
+/scripts
+/supabase
+/dist
 *.tsbuildinfo
-dist
