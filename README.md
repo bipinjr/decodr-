@@ -34,6 +34,8 @@
 
 **HACKSPARK 2026** · Team **Quantum Crew** (Bipin A · Dhanushree · Amulya · Mahima) · Track: **FinTech & Business Innovation**
 
+Also taken to **Colossus 3.0** (Nov 2026) with Team **Zenith**, where it won **Best Technical Implementation**.
+
 [The problem](#-the-problem) · [Watch it work](#-watch-it-work) · [Every surface](#-one-brain-five-places-to-meet-it) · [How it decides](#-how-a-verdict-is-made) · [Accuracy](#-accuracy-we-publish-our-mistakes) · [Run it](#-run-it-locally) · [Team](#-team-quantum-crew)
 
 </div>
