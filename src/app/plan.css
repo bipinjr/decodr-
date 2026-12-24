@@ -1,6 +1,6 @@
 /* Team desk and case file. Same palette as the rest of DECODR; motion answers the person and never blurs. */
 .tick-chip { position: relative; display: inline-flex; }
-.tick-chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.tick-chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .tick-chip span { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.75rem; padding: .5rem 1rem; border: 1px solid rgb(255 255 255 / .16); border-radius: 99px; transition: border-color .2s, background .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
 .tick-chip span::before { content: ""; width: .95rem; height: .95rem; flex: none; border: 1.5px solid currentColor; border-radius: .25rem; }
 .tick-chip:hover span { border-color: rgb(255 255 255 / .4); }
@@ -10,7 +10,8 @@
 
 .field { display: grid; gap: .4rem; font-size: .95rem; color: var(--color-ink-soft); }
 .field input, .field select { min-height: 2.9rem; width: 100%; padding: .5rem .85rem; border: 1px solid rgb(255 255 255 / .14); border-radius: .8rem; background: var(--color-sheet); color: var(--color-ink); font-size: 1rem; }
-.field input:focus, .field select:focus { border-color: rgb(255 255 255 / .45); outline: none; }
+.field input:focus, .field select:focus { border-color: rgb(255 255 255 / .45); }
+.field input::placeholder { color: var(--color-ink-soft); }
 
 .blank { background: rgb(255 181 71 / .16); color: var(--color-amber); border-radius: .25rem; padding: 0 .2rem; }
 .wait-line { display: block; height: .8rem; border-radius: 99px; background: rgb(255 255 255 / .08); }
@@ -29,7 +30,7 @@
 
 /* Pen underline that draws itself. */
 .ink-link { background: linear-gradient(currentColor, currentColor) 0 92% / 0 2px no-repeat; font-weight: 600; }
-.ink-link:hover, .ink-link:focus-visible { background-size: 100% 2px; }
+button:hover > .ink-link, button:focus-visible > .ink-link { background-size: 100% 2px; }
 
 /* Plus to cross. */
 .faq summary { list-style: none; min-height: 2.75rem; }
