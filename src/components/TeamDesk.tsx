@@ -68,6 +68,9 @@ export function TeamDesk({ price }: { price: number }) {
     setBusy("");
   }
 
+  // The rules alone can't call a message genuine: a clean-looking vendor fraud scores low too.
+  const ruleOnlyLow = (r: Row) => !live && r.verdict === "likely_safe";
+
   return (
     <>
       {notice && <p role="status" className={`mb-6 rounded-2xl px-4 py-3 font-semibold ${notice.bad ? "bg-red-wash text-red" : "bg-green-wash text-green"}`}>{notice.text}</p>}
@@ -105,9 +108,10 @@ export function TeamDesk({ price }: { price: number }) {
 
         <section aria-label="Results" aria-busy={busy === "report"}>
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="!text-xl text-white">{rows.length ? `${risky} of ${rows.length} need care` : "Results show here as you paste"}</h2>
+            <h2 className="!text-xl text-white">{rows.length ? live ? `${risky} of ${rows.length} need care` : `${risky} of ${rows.length} flagged by the rules` : "Results show here as you paste"}</h2>
             {rows.length > 0 && <span className="shrink-0 text-sm text-ink-soft">{live ? "Read by Claude" : "Rule check"}</span>}
           </div>
+          {rows.length > 0 && !live && <p className="mt-2 text-sm text-ink-soft">Not flagged doesn&apos;t mean safe. Rules miss scams with no usual words or links, like a changed bank account.</p>}
           <ol className={`mt-3 divide-y divide-white/10 border-y hairline ${busy === "report" ? "reading" : ""}`}>
             {rows.map((r) => (
               <li key={r.n} className="grid grid-cols-[1.6rem_minmax(0,1fr)_auto] gap-x-3 py-3.5">
@@ -116,7 +120,7 @@ export function TeamDesk({ price }: { price: number }) {
                   <span className="block truncate text-white">{messages[r.n - 1]}</span>
                   <span className="block text-sm text-ink-soft">{r.why}</span>
                 </span>
-                <span className="text-right text-sm font-bold" style={{ color: VERDICT[r.verdict].pen }}>{VERDICT[r.verdict].stamp}<span className="block font-mono text-xs font-normal text-ink-soft">{r.risk}/100</span></span>
+                <span className="text-right text-sm font-bold" style={{ color: ruleOnlyLow(r) ? "var(--color-ink-soft)" : VERDICT[r.verdict].pen }}>{ruleOnlyLow(r) ? "Not flagged" : VERDICT[r.verdict].stamp}<span className="block font-mono text-xs font-normal text-ink-soft">{r.risk}/100</span></span>
               </li>
             ))}
             {!rows.length && <li className="py-10 text-ink-soft">Each message gets a verdict, a score and the reason. This part runs in your browser.</li>}
