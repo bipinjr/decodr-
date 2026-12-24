@@ -53,6 +53,7 @@ export function Ticker() {
           Scam Radar
         </Link>
         <div className="ticker min-w-0 flex-1 overflow-hidden" data-paused={paused}>
+          {items && list.length === 0 && <p className="text-sm text-ink-soft">No reports in the last 14 days. A scam you check here shows up without your details.</p>}
           {list.length > 0 && (
             <ul className="ticker-track text-sm text-ink-soft">
               {[...list, ...list].map((r, i) => (

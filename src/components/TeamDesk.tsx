@@ -78,7 +78,7 @@ export function TeamDesk({ price }: { price: number }) {
         <div>
           <div className="flex items-end justify-between gap-4">
             <label htmlFor="team-in" className="font-semibold text-white">Messages your team received</label>
-            <button type="button" onClick={() => setRaw(SAMPLE)} className="min-h-11 shrink-0 text-red"><span className="ink-link">Use a sample</span></button>
+            <button type="button" onClick={() => setRaw(SAMPLE)} className="-my-2 min-h-11 shrink-0 text-red"><span className="ink-link">Use a sample</span></button>
           </div>
           <textarea id="team-in" value={raw} rows={14} onChange={(e) => setRaw(e.target.value)} aria-describedby="team-help"
             placeholder="Paste messages here, with an empty line between them."

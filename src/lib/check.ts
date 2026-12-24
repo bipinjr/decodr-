@@ -69,12 +69,19 @@ function verdictFor(risk: number): Analysis["verdict"] {
   return risk >= 65 ? "scam" : risk >= 35 ? "suspicious" : "likely_safe";
 }
 
+// Says what the rules found, and that only the rules looked. A low score is never called safe: rules miss politely worded scams.
+function fallbackSummary(signals: Signal[], rs: number): string {
+  const top = [...signals].sort((a, b) => b.weight - a.weight).slice(0, 2).map((s) => s.label.toLowerCase());
+  const found = top.length ? `Our rules found ${top.join(" and ")}.` : "Our rules found no usual scam words or links.";
+  return rs >= 35 ? `${found} The AI didn't read this one.` : `${found} The AI didn't read this one, so check with the sender before you act.`;
+}
+
 function fallback(signals: Signal[], rs: number): Analysis {
   return {
     verdict: verdictFor(rs),
     risk: rs,
-    scamType: rs >= 35 ? "Suspicious message" : "No strong scam signals",
-    summary: "AI analysis is unavailable right now; this verdict comes from the rule engine only.",
+    scamType: rs >= 65 ? "Likely scam" : rs >= 35 ? "Suspicious message" : "No strong scam signals",
+    summary: fallbackSummary(signals, rs),
     whatTheyWant: "",
     tactics: signals.map((s) => ({ name: s.label, quote: s.evidence, explanation: "" })),
     safeActions: [
