@@ -50,7 +50,10 @@ export function Result({
   source: "text" | "voice" | "image";
 }) {
   const [speaking, setSpeaking] = useState(false);
-  const v = VERDICT[result.verdict];
+  // Rules alone can catch a scam, but they can't vouch for a message: without an AI read, a low score is "not sure", never "genuine".
+  const unsure = result.verdict === "likely_safe" && !result.model;
+  const genuine = result.verdict === "likely_safe" && !unsure;
+  const v = unsure ? { ...VERDICT.suspicious, stamp: "Not sure" } : VERDICT[result.verdict];
   const handwritten = language === "English" ? "font-pen" : "font-body";
   const segments = markUp(text, result.tactics.map((t) => t.quote));
 
@@ -76,7 +79,7 @@ export function Result({
   return (
     <div className={`result-in ${result.verdict === "scam" ? "shake" : ""}`} style={{ "--pen": v.pen } as CSSProperties}>
       {result.verdict === "scam" && <div className="flash" aria-hidden />}
-      {result.verdict === "likely_safe" && <Confetti colors={["#c4121f", "#c4121f", "#ff1f2d", "#f59e0b"]} />}
+      {genuine && <Confetti colors={["#c4121f", "#c4121f", "#ff1f2d", "#f59e0b"]} />}
       {/* Verdict */}
       <section className="flex flex-wrap items-center gap-x-8 gap-y-5">
         <div className="stamp px-5 py-2 text-3xl font-bold uppercase sm:text-4xl" style={{ color: v.pen }}>
@@ -105,7 +108,7 @@ export function Result({
       )}
 
       <div className="mt-6 flex flex-wrap gap-3">
-        {result.verdict !== "likely_safe" && (
+        {!genuine && (
           <a href="tel:1930" className="btn-primary rounded-2xl px-5 py-3">
             Lost money? Call 1930 now
           </a>
@@ -205,7 +208,7 @@ export function Result({
         )}
       </div>
 
-      {result.verdict !== "likely_safe" && <CaseFile text={text} scamType={result.scamType} language={language} />}
+      {!genuine && <CaseFile text={text} scamType={result.scamType} language={language} />}
 
       <details className="mt-12 border-t hairline pt-5">
         <summary className="cursor-pointer font-bold text-ink-soft hover:text-ink">How we checked this message</summary>

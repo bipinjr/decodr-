@@ -72,7 +72,7 @@ function verdictFor(risk: number): Analysis["verdict"] {
 // Says what the rules found, and that only the rules looked. A low score is never called safe: rules miss politely worded scams.
 function fallbackSummary(signals: Signal[], rs: number): string {
   const top = [...signals].sort((a, b) => b.weight - a.weight).slice(0, 2).map((s) => s.label.toLowerCase());
-  const found = top.length ? `Our rules found ${top.join(" and ")}.` : "Our rules found no usual scam words or links.";
+  const found = top.length ? `Warning signs our rules found: ${top.join("; ")}.` : "Our rules found no usual scam words or links.";
   return rs >= 35 ? `${found} The AI didn't read this one.` : `${found} The AI didn't read this one, so check with the sender before you act.`;
 }
 

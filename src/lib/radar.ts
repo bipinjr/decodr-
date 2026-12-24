@@ -82,9 +82,9 @@ export async function saveReport(r: ReportInput): Promise<"database" | "local"> 
 export async function recordCheck(text: string, a: Analysis, channel: string, language: string): Promise<boolean> {
   if (a.verdict === "likely_safe") return false;
   try {
-    await saveReport({ text, scamType: a.scamType || "Suspicious message", verdict: a.verdict, risk: a.risk,
-      principles: a.tactics.map((t) => t.principle ?? ""), channel, language });
-    return true;
+    // Only say "added" when it really is on the shared Radar, not when it sits in this server's memory.
+    return (await saveReport({ text, scamType: a.scamType || "Suspicious message", verdict: a.verdict, risk: a.risk,
+      principles: a.tactics.map((t) => t.principle ?? ""), channel, language })) === "database";
   } catch (e) {
     console.error("[radar] record failed:", (e as Error).message);
     return false;

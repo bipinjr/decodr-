@@ -37,16 +37,18 @@ function whatHappened(a: Answers): string {
   return did.length ? did.join(", ").replace(/, ([^,]*)$/, " and $1") : "did not act on it";
 }
 
+const GENERIC = ["Suspicious message", "Likely scam", "No strong scam signals"]; // our own fallback labels, not a kind of scam
+
 // Used when Claude is not available. Every fact is the person's own; anything they didn't say stays a [blank].
 export function template(message: string, scamType: string, a: Answers): CaseFile {
   const when = a.when || "[date and time]";
   const money = a.paid ? ` I lost Rs ${a.amount || "[amount]"} by ${a.how || "[how you paid]"}. The transaction reference is [reference number].` : "";
   return {
     complaint:
-      `I received a message that I believe is a scam${scamType ? ` (${scamType})` : ""}. This happened on ${when}. After receiving it I ${whatHappened(a)}.${money}\n\n` +
+      `I received a message that I believe is a scam${scamType && !GENERIC.includes(scamType) ? ` (${scamType})` : ""}. When it happened: ${when}. After receiving it I ${whatHappened(a)}.${money}\n\n` +
       `The message said:\n"${message.trim()}"\n\nIt came from [sender's number or ID]. I have kept the original message and can share it. Please register my complaint and take action.\n\n[Your name]\n[Your phone number]`,
     bankMessage: a.paid || a.shared
-      ? `I am reporting ${a.paid ? "a payment I was tricked into making" : "that my banking details were shared with a scammer"} on ${when}.${a.paid ? ` Amount: Rs ${a.amount || "[amount]"}, by ${a.how || "[how you paid]"}, reference [reference number].` : ""} Please block the affected card, UPI or net banking, raise a dispute, and give me a complaint number in writing.\n\n[Your name]\n[Last 4 digits of the account only]`
+      ? `I am reporting ${a.paid ? "a payment I was tricked into making" : "that my banking details were shared with a scammer"}. When it happened: ${when}.${a.paid ? ` Amount: Rs ${a.amount || "[amount]"}, by ${a.how || "[how you paid]"}, reference [reference number].` : ""} Please block the affected card, UPI or net banking, raise a dispute, and give me a complaint number in writing.\n\n[Your name]\n[Last 4 digits of the account only]`
       : "",
     evidence: [
       "The original message, with the sender's number or ID visible",

@@ -14,13 +14,14 @@ export function Ticker() {
   const [updated, setUpdated] = useState<Date | null>(null);
   const [paused, setPaused] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [kept, setKept] = useState(true);
 
   useEffect(() => {
     let alive = true;
     const load = () =>
       fetch("/api/radar").then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => {
         if (!alive) return;
-        setItems(j.recent);
+        setItems(j.recent); setKept(j.source === "database");
         setUpdated(new Date());
         setFailed(false);
       }).catch(() => alive && setFailed(true));
@@ -40,7 +41,7 @@ export function Ticker() {
     return () => { removeEventListener("scroll", onScroll); clearTimeout(t); root.classList.remove("is-scrolling"); };
   }, []);
 
-  if (failed && !items) return null;
+  if ((failed && !items) || (!kept && !items?.length)) return null; // nothing real to show
   const list = items ?? [];
   return (
     <section aria-label="Latest reports on the Scam Radar" className="relative border-y hairline bg-white/[0.02]">

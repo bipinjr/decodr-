@@ -133,6 +133,18 @@ export function Dashboard() {
     { label: "Most reported scam", value: top?.label ?? "–", small: true },
   ];
 
+  // No database and nothing in memory: say so once instead of drawing a wall of empty charts.
+  if (data.source === "local" && s.total === 0)
+    return (
+      <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+        <div className="card max-w-2xl p-6 sm:p-8">
+          <h2 className="text-2xl font-semibold text-white">No reports to show yet</h2>
+          <p className="mt-3 leading-relaxed text-ink-soft">This copy of DECODR isn&apos;t connected to its reports database, so checks made here aren&apos;t kept. Once it is, every scam caught shows up here with the personal details taken out.</p>
+          <Link href="/#check" className="btn-primary mt-6 inline-flex min-h-11 items-center rounded-xl px-5 py-2.5">Check a message</Link>
+        </div>
+      </div>
+    );
+
   return (
     <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-soft">

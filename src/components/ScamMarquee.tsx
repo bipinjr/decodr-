@@ -33,7 +33,7 @@ export function ScamMarquee() {
     <section aria-label="Lines from real scam messages" className="marquee mt-24 space-y-3 overflow-hidden py-4">
       <Row items={ROW_A} dir="l" />
       <Row items={ROW_B} dir="r" />
-      <p className="px-4 pt-3 text-center text-sm text-ink-soft">Lines from scams reported in India. DECODR catches every one of them.</p>
+      <p className="px-4 pt-3 text-center text-sm text-ink-soft">The kind of lines scammers use in India. Got one like these? Paste the whole message above.</p>
     </section>
   );
 }

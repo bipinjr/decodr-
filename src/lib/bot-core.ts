@@ -8,7 +8,7 @@ export const HELP =
 const STAMP = { scam: "🚨 SCAM", suspicious: "⚠️ BE CAREFUL", likely_safe: "✅ LOOKS GENUINE" } as const;
 
 export function formatReply(a: Analysis, heard = ""): string {
-  const lines = [`${STAMP[a.verdict]} · risk ${a.risk}/100`, a.summary];
+  const lines = [`${a.verdict === "likely_safe" && !a.model ? "❔ NOT SURE" : STAMP[a.verdict]} · risk ${a.risk}/100`, a.summary];
   if (heard) lines.unshift(`I read: “${heard.slice(0, 160)}${heard.length > 160 ? "…" : ""}”\n`);
   if (a.whatTheyWant) lines.push(`They want: ${a.whatTheyWant}`);
   if (a.tactics.length)
