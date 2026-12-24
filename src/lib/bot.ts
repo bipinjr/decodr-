@@ -1,6 +1,7 @@
 // Shared brain for the chat bots (Telegram): turn whatever was forwarded into text,
 // run the same check as the web app, and write the verdict as a plain chat message.
 import { groq } from "./groq";
+import { claudeOn, readImageWithClaude } from "./claude";
 import { checkText, MAX_CHARS } from "./check";
 import { formatReply, HELP } from "./bot-core";
 import { recordCheck } from "./radar";
@@ -11,7 +12,14 @@ const VISION_MODEL = "qwen/qwen3.8-27b";
 
 export type Media = { bytes: ArrayBuffer; type: string };
 
+// The picture is untrusted: we only ask for a transcript, and the transcript is then checked as data.
+const COPY_TEXT = "Copy out all the text visible in this image, exactly as written, in its original language. Rejoin any word or web link that is split across two lines. Output only that text. If there is no text, output nothing.";
+
 export async function imageToText(m: Media): Promise<string> {
+  if (claudeOn()) {
+    try { return await readImageWithClaude(m.bytes, m.type, COPY_TEXT); }
+    catch (e) { console.error("[image] Claude failed:", (e as Error).message); }
+  }
   const url = `data:${m.type};base64,${Buffer.from(m.bytes).toString("base64")}`;
   const res = await groq.chat.completions.create({
     model: VISION_MODEL,
@@ -20,8 +28,7 @@ export async function imageToText(m: Media): Promise<string> {
     messages: [{
       role: "user",
       content: [
-        // The picture is untrusted: we only ask for a transcript, and the transcript is then checked as data.
-        { type: "text", text: "Copy out all the text visible in this image, exactly as written, in its original language. Rejoin any word or web link that is split across two lines. Output only that text. If there is no text, output nothing." },
+        { type: "text", text: COPY_TEXT },
         { type: "image_url", image_url: { url } },
       ],
     }],

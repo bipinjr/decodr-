@@ -2,7 +2,7 @@
 import { answer, secretOk, MAX_MEDIA, type Media } from "@/lib/bot";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 // Telegram tells us the app language of the sender; anything else replies in the message's own language.
 const LANG: Record<string, string> = {

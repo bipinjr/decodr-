@@ -3,7 +3,7 @@ import { limited } from "@/lib/ratelimit";
 import { imageToText, MAX_MEDIA } from "@/lib/bot";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const slow = limited(req);

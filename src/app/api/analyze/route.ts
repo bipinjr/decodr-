@@ -4,7 +4,7 @@ import { LANGUAGES } from "@/lib/shared";
 import { recordCheck } from "@/lib/radar";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const slow = limited(req);
