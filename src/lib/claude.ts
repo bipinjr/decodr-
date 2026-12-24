@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaJSONSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/beta/json-schema";
+import { spend } from "./budget";
 
 // Claude reads the message, the screenshots and the case file when ANTHROPIC_API_KEY is set.
 // Without a key every caller has a fallback (Groq, then the rule engine or a fixed template).
@@ -11,9 +12,10 @@ const getClient = () => (client ??= new Anthropic());
 
 type Schema = Parameters<typeof betaJSONSchemaOutputFormat>[0];
 type Content = string | Anthropic.Beta.BetaContentBlockParam[];
-type Ask = { system: string; content: Content; effort: "low" | "medium"; maxTokens: number; timeoutMs: number; retries?: number };
+type Ask = { system: string; content: Content; effort: "low" | "medium"; maxTokens: number; timeoutMs: number; retries?: number; units?: number };
 
 async function send(a: Ask, schema?: Schema): Promise<{ text: string; model: string }> {
+  spend(a.units);
   // Haiku has no server-side fallback model; the others hand a declined request to one inside the same call.
   const fallback = CLAUDE_MODEL.includes("haiku") ? {} : { betas: ["server-side-fallback-2026-07-01" as const], fallbacks: "default" as const };
   const res = await getClient().beta.messages.create(

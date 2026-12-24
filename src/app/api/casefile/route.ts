@@ -1,4 +1,5 @@
 import { limited } from "@/lib/ratelimit";
+import { visitorMayUseClaude } from "@/lib/budget";
 import { askClaudeJson, claudeOn } from "@/lib/claude";
 import { MAX_CHARS } from "@/lib/check";
 import { LANGUAGES } from "@/lib/shared";
@@ -40,12 +41,12 @@ export async function POST(req: Request) {
   const scamType = typeof body?.scamType === "string" ? body.scamType.slice(0, 80) : "";
   const a = readAnswers(body?.answers);
 
-  if (claudeOn()) {
+  if (claudeOn() && visitorMayUseClaude(req)) {
     try {
       const { data, model } = await askClaudeJson({
         system: SYSTEM.replaceAll("{LANG}", language),
         content: `<answers>\n${JSON.stringify({ ...a, scamType })}\n</answers>\n\n<message>\n${message.replace(/<\/?(message|answers)>/gi, "")}\n</message>`,
-        effort: "low", maxTokens: 8000, timeoutMs: 45_000,
+        effort: "low", maxTokens: 8000, timeoutMs: 45_000, units: 2,
       }, SCHEMA);
       const ok = (v: unknown) => removeNewContacts(String(v ?? ""), `${message} ${a.amount}`).trim();
       const file: CaseFile = {

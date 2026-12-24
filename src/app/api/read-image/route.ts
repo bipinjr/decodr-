@@ -1,4 +1,5 @@
 import { limited } from "@/lib/ratelimit";
+import { visitorMayUseClaude } from "@/lib/budget";
 // Reads the text in a shared screenshot (used by the Android app). Body: the image bytes, Content-Type image/*.
 import { imageToText, MAX_MEDIA } from "@/lib/bot";
 
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
   if (bytes.byteLength === 0) return Response.json({ error: "The image was empty." }, { status: 400 });
   if (bytes.byteLength > MAX_MEDIA) return Response.json({ error: "That image is too large." }, { status: 413 });
   try {
-    const text = await imageToText({ bytes, type });
+    const text = await imageToText({ bytes, type }, visitorMayUseClaude(req));
     if (text.length < 5) return Response.json({ error: "No readable text found in that image." }, { status: 422 });
     return Response.json({ text: text.slice(0, 4000) });
   } catch (e) {

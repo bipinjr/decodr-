@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { limited } from "@/lib/ratelimit";
+import { visitorMayUseClaude } from "@/lib/budget";
 import { askClaudeJson, claudeOn } from "@/lib/claude";
 import { removeNewContacts } from "@/lib/casefile";
 import { hasPlan } from "@/lib/plan";
@@ -50,11 +51,13 @@ export async function POST(req: NextRequest) {
   if (!messages.length) return Response.json({ error: "Paste at least one message." }, { status: 400 });
   if (messages.length > MAX_MESSAGES) return Response.json({ error: `Paste up to ${MAX_MESSAGES} messages at a time.` }, { status: 400 });
 
+  if (!visitorMayUseClaude(req)) return Response.json({ error: "You've reached today's limit of Claude reports, or sent several in a minute. The rule checks still work." }, { status: 429 });
+
   const rules = messages.map((m, i) => ruleRow(m, i + 1));
   const content = messages.map((m, i) =>
     `<message n="${i + 1}">\n${m.replace(/<\/?message[^>]*>/gi, "")}\n</message>\nRule engine: ${detectSignals(m).map((s) => s.label).join(", ") || "none"}. Official links: ${officialHosts(m).join(", ") || "none"}.`).join("\n\n");
   try {
-    const { data, model } = await askClaudeJson({ system: SYSTEM, content, effort: "low", maxTokens: 12_000, timeoutMs: 52_000 }, SCHEMA);
+    const { data, model } = await askClaudeJson({ system: SYSTEM, content, effort: "low", maxTokens: 12_000, timeoutMs: 52_000, units: 4 }, SCHEMA);
     const source = messages.join("\n");
     const ok = (v: unknown) => removeNewContacts(String(v ?? ""), source).trim();
     const byN = new Map((Array.isArray(data.rows) ? data.rows : []).map((r: Record<string, unknown>) => [Number(r.n), r]));

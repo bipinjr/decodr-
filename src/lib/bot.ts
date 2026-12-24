@@ -15,8 +15,8 @@ export type Media = { bytes: ArrayBuffer; type: string };
 // The picture is untrusted: we only ask for a transcript, and the transcript is then checked as data.
 const COPY_TEXT = "Copy out all the text visible in this image, exactly as written, in its original language. Rejoin any word or web link that is split across two lines. Output only that text. If there is no text, output nothing.";
 
-export async function imageToText(m: Media): Promise<string> {
-  if (claudeOn()) {
+export async function imageToText(m: Media, useClaude = true): Promise<string> {
+  if (useClaude && claudeOn()) {
     try { return await readImageWithClaude(m.bytes, m.type, COPY_TEXT); }
     catch (e) { console.error("[image] Claude failed:", (e as Error).message); }
   }

@@ -21,6 +21,14 @@ async function run(env, tests) {
 }
 
 try {
+  await run({ ANTHROPIC_API_KEY: "stand-in", CLAUDE_DAILY_MAX: "3" }, async () => {
+    await test("the whole site stops calling Claude at its daily limit, and still answers", async () => {
+      const before = claude.ctl.calls.length, models = [];
+      for (let i = 0; i < 5; i++) models.push((await (await call("/api/analyze", { text: SCAM, save: false })).json()).model);
+      assert.equal(claude.ctl.calls.length - before, 3); assert.deepEqual(models.slice(3), [null, null]);
+    });
+  });
+
   await run({ ANTHROPIC_API_KEY: "stand-in", STRIPE_SECRET_KEY: "rkcs_test_standin" }, async () => {
     await test("the main check is read by Claude", async () => {
       const a = await (await call("/api/analyze", { text: SCAM, save: false })).json();
@@ -48,6 +56,11 @@ try {
     await test("case file: the fixed form steps in when Claude is down", async () => {
       claude.ctl.mode = "down"; const j = await (await call("/api/casefile", { text: SCAM, answers: { clicked: true } })).json(); claude.ctl.mode = "ok";
       assert.equal(j.model, null); assert.match(j.complaint, /opened the link/);
+    });
+    await test("one visitor can't run up the Claude bill: after 10 calls in a minute the rules answer", async () => {
+      const one = { "x-forwarded-for": "10.9.9.9" }, before = claude.ctl.calls.length, models = [];
+      for (let i = 0; i < 13; i++) models.push((await (await call("/api/analyze", { text: SCAM, save: false }, one)).json()).model);
+      assert.equal(claude.ctl.calls.length - before, 10); assert.equal(models[9], "claude-opus-5-6"); assert.deepEqual(models.slice(10), [null, null, null]);
     });
     await test("case file: bad input is refused", async () => { for (const b of [{}, { text: "x" }, { text: "y".repeat(5000) }]) assert.equal((await call("/api/casefile", b)).status, 400); });
 

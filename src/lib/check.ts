@@ -96,7 +96,8 @@ const LANG_HINT: Record<string, string> = {
 };
 
 // One check for every door (web, bots, Android app, extension). `language` is one of LANGUAGES or "auto".
-export async function checkText(text: string, language: string): Promise<Analysis> {
+// `useClaude` is false once a visitor has used up their share of Claude (src/lib/budget.ts).
+export async function checkText(text: string, language: string, useClaude = true): Promise<Analysis> {
   const signals = detectSignals(text);
   const rs = ruleScore(signals);
 
@@ -110,7 +111,7 @@ export async function checkText(text: string, language: string): Promise<Analysi
   // Claude first when it has a key, then the two Groq models, then the rule engine alone.
   // Worst case 14 + 11 + 11 s, which fits the 60 s the routes allow.
   const readers: { name: string; read: () => Promise<{ data: Record<string, unknown>; model: string }> }[] = [];
-  if (claudeOn())
+  if (useClaude && claudeOn())
     readers.push({ name: CLAUDE_MODEL, read: () => askClaudeJson({ system, content: user, effort: "low", maxTokens: 6000, timeoutMs: 14_000 }, ANALYSIS_SCHEMA) });
   if (process.env.GROQ_API_KEY)
     for (const model of MODELS)

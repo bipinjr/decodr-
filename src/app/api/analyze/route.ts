@@ -1,4 +1,5 @@
 import { limited } from "@/lib/ratelimit";
+import { visitorMayUseClaude } from "@/lib/budget";
 import { checkText, MAX_CHARS } from "@/lib/check";
 import { LANGUAGES } from "@/lib/shared";
 import { recordCheck } from "@/lib/radar";
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
   if (text.length > MAX_CHARS)
     return Response.json({ error: `Message too long (max ${MAX_CHARS} characters).` }, { status: 400 });
 
-  const a = await checkText(text, language);
+  const a = await checkText(text, language, visitorMayUseClaude(req));
   const channel = typeof body.channel === "string" ? body.channel : "other";
   // save:false lets test runs (scripts/eval.mjs) check messages without adding them to the Radar.
   return Response.json({ ...a, reported: body.save === false ? false : await recordCheck(text, a, channel, language) });
