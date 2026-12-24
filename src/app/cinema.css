@@ -57,7 +57,7 @@ h1 { text-transform: uppercase; letter-spacing: .06em !important; font-weight: 7
 .sd-tag.ok::before { background: #32d6a0 !important; box-shadow: 0 0 10px #32d6a0 !important; }
 
 /* Hero entrance: split and staggered (~100 ms), opacity + rise + blur. */
-.sd-hero > div:first-child > * { opacity: 0; transform: translateY(12px); filter: blur(4px); animation: cine-rise 520ms var(--ease) forwards; }
+.sd-hero > div:first-child > * { opacity: 0; transform: translateY(12px); animation: cine-rise 520ms var(--ease) forwards; }
 .sd-hero > div:first-child > :nth-child(2) { animation-delay: 100ms; }
 .sd-hero > div:first-child > :nth-child(3) { animation-delay: 200ms; }
 .sd-hero > div:first-child > :nth-child(4) { animation-delay: 300ms; }

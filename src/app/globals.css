@@ -222,7 +222,7 @@ a, button, label[for], [role="tab"], summary { cursor: pointer; }
   }
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .reveal { view-timeline: --card block; animation: reveal-up auto linear backwards; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-    @keyframes reveal-up { from { opacity: 0; transform: translateY(56px) scale(.96); filter: blur(6px); } }
+    @keyframes reveal-up { from { opacity: 0; transform: translateY(56px) scale(.96); } }
     .reveal .pen-mark.scroll-draw { animation: pen-draw auto linear both; animation-timeline: --card; animation-range: entry 40% cover 45%; }
     .steps-track { view-timeline: --steps block; }
     .pen-path { stroke-dashoffset: 1; animation: draw-path auto linear forwards; animation-timeline: --steps; animation-range: entry 30% cover 60%; }
@@ -341,7 +341,7 @@ body::after {
       animation-range: entry calc(55% + var(--w) * 40%) cover calc(42% + var(--w) * 22%);
     }
     .word-reveal .word.hl { animation-name: word-in, word-ink; }
-    @keyframes word-in { from { opacity: .1; transform: translateY(.45em) scale(.96); filter: blur(5px); } }
+    @keyframes word-in { from { opacity: .1; transform: translateY(.45em) scale(.96); } }
     @keyframes word-ink { from { background-size: 0% 3px; color: #fff; } 60% { color: #fff; } }
   }
 }
@@ -451,7 +451,7 @@ body > :where(:not(.fixed, .sticky)) { position: relative; z-index: 1; } /* port
   .stamp-in { animation: stamp-in .5s cubic-bezier(.3, 1.45, .5, 1) both; }
   @keyframes stamp-in { from { transform: rotate(-10deg) scale(2.2); opacity: 0; } }
   .blur-in { animation: blur-in .8s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes blur-in { from { opacity: 0; filter: blur(10px); transform: translateY(8px); } }
+  @keyframes blur-in { from { opacity: 0; transform: translateY(8px); } }
   .rise { animation: rise-in .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 80ms); }
   @keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
 }
