@@ -1,0 +1,54 @@
+/* Team desk and case file. Same palette as the rest of DECODR; motion answers the person and never blurs. */
+.tick-chip { position: relative; display: inline-flex; }
+.tick-chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.tick-chip span { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.75rem; padding: .5rem 1rem; border: 1px solid rgb(255 255 255 / .16); border-radius: 99px; transition: border-color .2s, background .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.tick-chip span::before { content: ""; width: .95rem; height: .95rem; flex: none; border: 1.5px solid currentColor; border-radius: .25rem; }
+.tick-chip:hover span { border-color: rgb(255 255 255 / .4); }
+.tick-chip input:checked + span { border-color: var(--color-teal); background: rgb(255 31 45 / .12); color: #fff; }
+.tick-chip input:checked + span::before { border-color: var(--color-teal); background: var(--color-teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.8' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 90% no-repeat; }
+.tick-chip input:focus-visible + span { outline: 2px solid var(--color-cyan); outline-offset: 3px; }
+
+.field { display: grid; gap: .4rem; font-size: .95rem; color: var(--color-ink-soft); }
+.field input, .field select { min-height: 2.9rem; width: 100%; padding: .5rem .85rem; border: 1px solid rgb(255 255 255 / .14); border-radius: .8rem; background: var(--color-sheet); color: var(--color-ink); font-size: 1rem; }
+.field input:focus, .field select:focus { border-color: rgb(255 255 255 / .45); outline: none; }
+
+.blank { background: rgb(255 181 71 / .16); color: var(--color-amber); border-radius: .25rem; padding: 0 .2rem; }
+.wait-line { display: block; height: .8rem; border-radius: 99px; background: rgb(255 255 255 / .08); }
+
+/* Arrow relay: one arrow leaves as the next arrives. */
+.relay { display: inline-flex; align-items: center; gap: .7rem; }
+.relay-box { position: relative; display: inline-block; width: 1.1rem; height: 1.3rem; overflow: hidden; line-height: 1.3rem; }
+.relay-box i { position: absolute; inset: 0; font-style: normal; }
+.relay-box i:first-child { transform: translateX(-130%); }
+
+/* Button that becomes its own confirmation. */
+.swap { display: grid; overflow: hidden; }
+.swap > span { grid-area: 1 / 1; text-align: center; white-space: nowrap; }
+.swap > span:last-child, .swap[data-on="true"] > span:first-child { opacity: 0; }
+.swap[data-on="true"] > span:last-child { opacity: 1; }
+
+/* Pen underline that draws itself. */
+.ink-link { background: linear-gradient(currentColor, currentColor) 0 92% / 0 2px no-repeat; font-weight: 600; }
+.ink-link:hover, .ink-link:focus-visible { background-size: 100% 2px; }
+
+/* Plus to cross. */
+.faq summary { list-style: none; min-height: 2.75rem; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq-plus { font: 400 1.6rem/1 var(--font-mono); color: var(--color-teal); }
+.faq[open] .faq-plus { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tick-chip input:active + span { transform: scale(.96); }
+  .relay-box i { transition: transform .45s cubic-bezier(.3, 1.25, .5, 1); }
+  .relay:hover .relay-box i:first-child, .relay:focus-visible .relay-box i:first-child { transform: none; }
+  .relay:hover .relay-box i:last-child, .relay:focus-visible .relay-box i:last-child { transform: translateX(130%); }
+  .swap > span { transition: transform .4s cubic-bezier(.3, 1.4, .5, 1), opacity .2s; }
+  .swap > span:last-child { transform: translateY(110%); }
+  .swap[data-on="true"] > span:first-child { transform: translateY(-110%); }
+  .swap[data-on="true"] > span:last-child { transform: none; }
+  .ink-link { transition: background-size .35s cubic-bezier(.2, .8, .2, 1); }
+  .faq-plus { transition: transform .4s cubic-bezier(.3, 1.45, .5, 1); }
+  .wait-line, .reading li { animation: wait 1.3s ease-in-out infinite alternate; }
+  .wait-line:nth-child(odd), .reading li:nth-child(odd) { animation-delay: .35s; }
+  @keyframes wait { to { opacity: .45; } }
+}

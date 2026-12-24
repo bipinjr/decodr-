@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react";
 import type { Analysis } from "@/lib/shared";
 import { PRINCIPLES } from "@/lib/principles";
 import { Confetti } from "./fx";
+import { CaseFile } from "./CaseFile";
 
 const SPEECH_LANG: Record<string, string> = {
   English: "en-IN", Hindi: "hi-IN", Tamil: "ta-IN", Telugu: "te-IN", Bengali: "bn-IN",
@@ -204,6 +205,8 @@ export function Result({
         )}
       </div>
 
+      {result.verdict !== "likely_safe" && <CaseFile text={text} scamType={result.scamType} language={language} />}
+
       <details className="mt-12 border-t hairline pt-5">
         <summary className="cursor-pointer font-bold text-ink-soft hover:text-ink">How we checked this message</summary>
         <p className="mt-3 max-w-3xl text-ink-soft">
@@ -231,7 +234,7 @@ export function Result({
         ) : (
           <p className="mt-5 text-ink-soft">The rule engine found no hard evidence in this message.</p>
         )}
-        {result.model && <p className="mt-4 text-sm text-ink-soft">Model: {result.model} on Groq</p>}
+        {result.model && <p className="mt-4 text-sm text-ink-soft">Model: {result.model.startsWith("claude") ? `${result.model} by Anthropic` : `${result.model} on Groq`}</p>}
       </details>
     </div>
   );
