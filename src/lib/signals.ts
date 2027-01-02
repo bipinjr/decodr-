@@ -69,6 +69,12 @@ const RULES: Rule[] = [
     re: /\b(kyc|re-?kyc|pan (card )?(update|link)|aadhaa?r (update|link|verify)|update your (details|pan|kyc))\b/gi,
   },
   {
+    id: "power-cut",
+    label: "Fake electricity cut threat",
+    weight: 20,
+    re: /\b(electricity|power|bijli)\b(?=[^\n]{0,120}\b(cut|disconnected|disconnect|band ho)\b)(?=[^\n]{0,200}\bbill\b)/gi,
+  },
+  {
     id: "authority",
     label: "Impersonates police / govt agency",
     weight: 22,
@@ -78,7 +84,7 @@ const RULES: Rule[] = [
     id: "secrecy",
     label: "Demands secrecy / isolation",
     weight: 15,
-    re: /\b(do ?n[o']t (tell|inform|share with) (anyone|family|bank)|keep (this )?(confidential|secret)|stay on (the )?(video )?call|don't disconnect|kisi ko mat batana)\b/gi,
+    re: /\b((do not|do ?n[o']t) (tell|inform|share with) (your )?(anyone|family|parents|wife|husband|bank)|tell no ?one|keep (this )?(confidential|secret)|stay on (the )?(video )?call|don't disconnect|kisi ko mat batana)\b/gi,
   },
   {
     id: "prize",
@@ -191,6 +197,11 @@ export function detectSignals(text: string): Signal[] {
         weight: 22,
       });
     }
+  }
+
+  // Real police and agencies never want secrecy: the two together are the "digital arrest" script.
+  if (out.some((s) => s.id === "authority") && out.some((s) => s.id === "secrecy")) {
+    out.push({ id: "digital-arrest", label: "Digital arrest pattern", evidence: "an official who wants it kept secret", weight: 20 });
   }
 
   // de-dupe by id (keep first)

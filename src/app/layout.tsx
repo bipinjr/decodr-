@@ -8,6 +8,7 @@ import { RegisterSW } from "@/components/RegisterSW";
 import "./globals.css";
 import "./brand.css";
 import "./cinema.css";
+import "./plan.css";
 
 // Fonts ship with the repo (latin subsets), so builds never depend on reaching Google Fonts.
 const display = localFont({ variable: "--font-display", display: "swap", src: [{ path: "./fonts/SpaceGrotesk-normal.woff2", weight: "300 700", style: "normal" }] });

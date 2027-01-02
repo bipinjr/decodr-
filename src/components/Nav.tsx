@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/share", label: "Check a link / QR" },
   { href: "/radar", label: "Scam Radar" },
   { href: "/extension", label: "Browser extension" },
+  { href: "/teams", label: "For teams" },
 ];
 
 export function Nav() {

@@ -2,8 +2,8 @@
 // shortcut: counts live in this server instance's memory (reset on restart, not shared across serverless instances); move to Upstash/Supabase if abuse shows up.
 const hits = new Map<string, { n: number; reset: number }>();
 
-export function limited(req: Request, max = 30, windowMs = 60_000): Response | null {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
+export function limited(req: Request, max = 30, windowMs = 60_000, bucket = ""): Response | null {
+  const ip = bucket + (req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "local");
   const now = Date.now();
   const h = hits.get(ip);
   if (!h || now > h.reset) {

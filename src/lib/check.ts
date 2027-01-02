@@ -1,4 +1,5 @@
 import { groq, CHAT_MODELS as MODELS } from "@/lib/groq";
+import { askClaudeJson, claudeOn, CLAUDE_MODEL } from "@/lib/claude";
 import { detectSignals, ruleScore, officialHosts, type Signal } from "@/lib/signals";
 import { type Analysis } from "@/lib/shared";
 import { PRINCIPLE_IDS, type PrincipleId } from "@/lib/principles";
@@ -41,16 +42,46 @@ Reply with ONLY a JSON object:
 Never invent a phone number, website or helpline: the only contacts you may give are 1930 (the national cyber crime helpline), cybercrime.gov.in, 7726 and Sanchar Saathi, and do not describe them as anything else; otherwise say "the official number printed on your card or passbook".
 Write summary, whatTheyWant, tactic name/explanation, safeActions and lesson in {LANG}. The example labels above are in English only as examples; translate them. Keep "quote" in the original language of the message. Use simple words a non-technical person understands.`;
 
+const str = { type: "string" } as const;
+const list = { type: "array", items: str } as const;
+const ANALYSIS_SCHEMA = {
+  type: "object",
+  properties: {
+    risk: { type: "integer", description: "0 to 100" },
+    scamType: str, summary: str, whatTheyWant: str,
+    tactics: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { name: str, quote: str, explanation: str, principle: { type: "string", enum: [...PRINCIPLE_IDS] } },
+        required: ["name", "quote", "explanation", "principle"],
+        additionalProperties: false,
+      },
+    },
+    safeActions: list,
+    lesson: str,
+  },
+  required: ["risk", "scamType", "summary", "whatTheyWant", "tactics", "safeActions", "lesson"],
+  additionalProperties: false,
+} as const;
+
 function verdictFor(risk: number): Analysis["verdict"] {
   return risk >= 65 ? "scam" : risk >= 35 ? "suspicious" : "likely_safe";
+}
+
+// Says what the rules found, and that only the rules looked. A low score is never called safe: rules miss politely worded scams.
+function fallbackSummary(signals: Signal[], rs: number): string {
+  const top = [...signals].sort((a, b) => b.weight - a.weight).slice(0, 2).map((s) => s.label.toLowerCase());
+  const found = top.length ? `Warning signs our rules found: ${top.join("; ")}.` : "Our rules found no usual scam words or links.";
+  return rs >= 35 ? `${found} The AI didn't read this one.` : `${found} The AI didn't read this one, so check with the sender before you act.`;
 }
 
 function fallback(signals: Signal[], rs: number): Analysis {
   return {
     verdict: verdictFor(rs),
     risk: rs,
-    scamType: rs >= 35 ? "Suspicious message" : "No strong scam signals",
-    summary: "AI analysis is unavailable right now; this verdict comes from the rule engine only.",
+    scamType: rs >= 65 ? "Likely scam" : rs >= 35 ? "Suspicious message" : "No strong scam signals",
+    summary: fallbackSummary(signals, rs),
     whatTheyWant: "",
     tactics: signals.map((s) => ({ name: s.label, quote: s.evidence, explanation: "" })),
     safeActions: [
@@ -72,7 +103,8 @@ const LANG_HINT: Record<string, string> = {
 };
 
 // One check for every door (web, bots, Android app, extension). `language` is one of LANGUAGES or "auto".
-export async function checkText(text: string, language: string): Promise<Analysis> {
+// `useClaude` is false once a visitor has used up their share of Claude (src/lib/budget.ts).
+export async function checkText(text: string, language: string, useClaude = true): Promise<Analysis> {
   const signals = detectSignals(text);
   const rs = ruleScore(signals);
 
@@ -80,23 +112,31 @@ export async function checkText(text: string, language: string): Promise<Analysi
     ? signals.map((s) => `- ${s.label}: ${s.evidence}`).join("\n")
     : "- none";
 
-  for (const model of MODELS) {
+  const system = SYSTEM.replace("{LANG}", LANG_HINT[language] ?? language);
+  const user = `Rule-engine evidence (deterministic, may include false positives):\n${evidence}\n\nOfficial links (verified official domains found in the message): ${officialHosts(text).join(", ") || "none"}\n\n<message>\n${text.replace(/<\/?message>/gi, "")}\n</message>`; // a message must not close its own data tag
+
+  // Claude first when it has a key, then the two Groq models, then the rule engine alone.
+  // Worst case 14 + 11 + 11 s, which fits the 60 s the routes allow.
+  const readers: { name: string; read: () => Promise<{ data: Record<string, unknown>; model: string }> }[] = [];
+  if (useClaude && claudeOn())
+    readers.push({ name: CLAUDE_MODEL, read: () => askClaudeJson({ system, content: user, effort: "low", maxTokens: 6000, timeoutMs: 14_000 }, ANALYSIS_SCHEMA) });
+  if (process.env.GROQ_API_KEY)
+    for (const model of MODELS)
+      readers.push({ name: model, read: async () => {
+        const res = await groq.chat.completions.create({
+          model,
+          temperature: 0.2,
+          reasoning_effort: "low",
+          max_tokens: 1500,
+          response_format: { type: "json_object" },
+          messages: [{ role: "system", content: system }, { role: "user", content: user }],
+        }, { timeout: 11_000, maxRetries: 0 });
+        return { data: JSON.parse(res.choices[0]?.message?.content ?? "{}"), model };
+      } });
+
+  for (const { name, read } of readers) {
     try {
-      const res = await groq.chat.completions.create({
-        model,
-        temperature: 0.2,
-        reasoning_effort: "low",
-        max_tokens: 1500,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM.replace("{LANG}", LANG_HINT[language] ?? language) },
-          {
-            role: "user",
-            content: `Rule-engine evidence (deterministic, may include false positives):\n${evidence}\n\nOfficial links (verified official domains found in the message): ${officialHosts(text).join(", ") || "none"}\n\n<message>\n${text.replace(/<\/?message>/gi, "")}\n</message>`, // a message must not close its own data tag
-          },
-        ],
-      }, { timeout: 11_000, maxRetries: 0 }); // two tries plus rule fallback must fit Vercel's 30 s limit
-      const j = JSON.parse(res.choices[0]?.message?.content ?? "{}");
+      const { data: j, model } = await read();
       const ai = Math.max(0, Math.min(100, Math.round(Number(j.risk) || 0)));
       // Rules are evidence-for only: they can raise the AI score, never drag it down
       // (e.g. Hindi text with no rule hits). ponytail: fixed 70/30 blend, tune on labeled set.
@@ -123,7 +163,7 @@ export async function checkText(text: string, language: string): Promise<Analysi
         model,
       } satisfies Analysis;
     } catch (e) {
-      console.error(`[check] ${model} failed:`, (e as Error).message);
+      console.error(`[check] ${name} failed:`, (e as Error).message);
     }
   }
   return fallback(signals, rs);

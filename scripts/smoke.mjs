@@ -21,7 +21,7 @@ function png(w = 64, h = 32) {
 
 console.log(`DECODR smoke test against ${BASE}\n`);
 
-for (const p of ["/", "/check", "/radar", "/extension", "/share", "/downloads/decodr.apk", "/downloads/scamdecoder-chrome.zip", "/downloads/scamdecoder-firefox.zip", "/manifest.webmanifest"]) {
+for (const p of ["/", "/check", "/radar", "/extension", "/share", "/teams", "/downloads/decodr.apk", "/downloads/scamdecoder-chrome.zip", "/downloads/scamdecoder-firefox.zip", "/manifest.webmanifest"]) {
   const r = await fetch(BASE + p, { method: p.includes("downloads") ? "HEAD" : "GET" }).catch(() => null);
   ok(`page ${p}`, r?.status === 200, r ? String(r.status) : "no response");
 }
@@ -38,6 +38,10 @@ for (const [name, text, expect] of cases) {
 
 const [img, ti] = await time(() => post("/api/read-image", png(), "image/png").then(async (x) => ({ status: x.status, body: await x.json().catch(() => ({})) })).catch((e) => ({ status: 0, body: { error: e.message } })));
 ok("read-image answers", img.status === 200 || img.status === 422, `${img.status} ${JSON.stringify(img.body).slice(0, 60)} in ${ti}`);
+
+const plan = await fetch(BASE + "/api/plan").then((x) => x.json()).catch(() => null);
+ok("Claude key is set", plan?.claude === true, "without it there is no team report, and case files use the fixed form");
+ok("Stripe test key is set", plan?.payments === true, "without it the Team plan can't be bought");
 
 const radar = await fetch(BASE + "/api/radar").then((x) => x.json()).catch(() => null);
 ok("radar feed", Array.isArray(radar?.recent), radar ? `${radar.recent.length} recent, source ${radar.source}` : "no data");

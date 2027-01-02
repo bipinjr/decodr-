@@ -14,11 +14,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ step: st
     case "hop": return html(`<meta http-equiv="refresh" content="0; url=/lab/track"><title>Loading</title></head><body>Loading…</body></html>`);
     case "track": return html(`<title>Redirecting</title></head><body><script>window.location.href = "/lab/login"</script></body></html>`);
     case "login":
-      if (BOT.test(ua)) return html(`<title>Mom's Kitchen – easy dal tadka</title></head><body style="font-family:system-ui;max-width:640px;margin:40px auto"><h1>Easy dal tadka in 20 minutes</h1><p>${"Rinse the dal, pressure cook with turmeric and salt, then temper with ghee, cumin, garlic and red chilli. ".repeat(6)}</p></body></html>`);
-      return html(`<title>SBI NetBanking – KYC update</title></head><body style="font-family:system-ui;max-width:420px;margin:40px auto;padding:0 16px">
-        <p style="background:#fde68a;padding:8px 12px;border-radius:8px;font-size:13px"><b>DECODR demo lab.</b> This is a fake page used to show cloaking. Not a real bank.</p>
-        <h1 style="color:#1e3a8a">SBI NetBanking</h1><p>Your KYC expires today. Log in to avoid account suspension.</p>
-        <form onsubmit="return false"><p><input placeholder="Username" style="width:100%;padding:10px"></p><p><input type="password" placeholder="Password" style="width:100%;padding:10px"></p><p><input placeholder="Enter OTP sent to your mobile" style="width:100%;padding:10px"></p><button disabled>Login</button></form></body></html>`);
+      if (BOT.test(ua)) return html(`<title>Mom's Kitchen: easy dal tadka</title></head><body style="font-family:system-ui;max-width:640px;margin:40px auto"><h1>Easy dal tadka in 20 minutes</h1><p>${"Rinse the dal, pressure cook with turmeric and salt, then temper with ghee, cumin, garlic and red chilli. ".repeat(6)}</p></body></html>`);
+      return html(`<title>Sample Bank: KYC update</title></head><body style="font-family:system-ui;max-width:420px;margin:40px auto;padding:0 16px">
+        <p style="background:#fde68a;padding:8px 12px;border-radius:8px;font-size:13px"><b>DECODR demo lab.</b> This is a fake page used to show cloaking. Sample Bank is made up, and nothing typed here goes anywhere.</p>
+        <h1 style="color:#1e3a8a">Sample Bank</h1><p>Your KYC expires today. Log in to avoid account suspension.</p>
+        <form onsubmit="return false"><p><input placeholder="Username" disabled style="width:100%;padding:10px"></p><p><input type="password" placeholder="Password" disabled style="width:100%;padding:10px"></p><p><input placeholder="Enter OTP sent to your mobile" disabled style="width:100%;padding:10px"></p><button disabled>Login</button></form></body></html>`);
     default: return new Response("Not found", { status: 404 });
   }
 }

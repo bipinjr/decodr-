@@ -135,6 +135,15 @@ Scams arrive everywhere, so DECODR is there too. Every surface below uses the sa
 | 🤖 **Telegram [@decodrBOT](https://t.me/decodrBOT)** | Forward any message, screenshot or voice note and get the verdict as a reply. |
 | 📡 **Scam Radar** (`/radar`) | Phone numbers, OTPs, account numbers, emails and UPI IDs are stripped **before** saving. Genuine messages are never stored. |
 
+### Case file and Team plan (new, December 2026)
+
+| Feature | What it does | Who pays |
+|---|---|---|
+| 🧾 **Case file** | After a scam verdict, tick what happened (opened the link, shared an OTP, paid, installed an app). The urgent steps show at once from fixed rules, then Claude writes a complaint for cybercrime.gov.in and a message for the bank. Missing facts stay as [blanks], and any phone number or website that wasn't in the person's own message is removed. | Free, always |
+| 👥 **Team desk** (`/teams`) | Paste up to 25 messages. The rule engine sorts them in the browser, then one Claude call explains each verdict and writes a single warning to forward to the team. | ₹499 a month through Stripe, **test mode only** |
+
+There are no accounts. Stripe is the only record of who has paid: a signed cookie holds the Stripe customer number, and the app asks Stripe at most once a minute. A live Stripe key is refused in code, so a demo can't take real money.
+
 ## 🧠 How a verdict is made
 
 ```mermaid
@@ -147,14 +156,14 @@ flowchart LR
     O --> R
     U --> R
     B -- text --> R["⚙️ Rule engine<br/>EN + Hindi patterns"]
-    R --> AI["🧠 AI forensics<br/>Groq gpt-oss-120b"]
+    R --> AI["🧠 AI forensics<br/>Claude, then Groq gpt-oss"]
     AI --> M["⚖️ Blend<br/>rules can only raise risk"]
     M --> V["🟥 Verdict + tricks<br/>+ what to do, 15 languages"]
     M -. scam only, redacted .-> RD[("📡 Scam Radar<br/>Supabase")]
 ```
 
 1. **Rule engine** ([`src/lib/signals.ts`](src/lib/signals.ts)): deterministic English and Hindi patterns for urgency, threats, OTP/PIN requests, fake KYC, police impersonation, short links, throwaway domains, and brands linking to the wrong site.
-2. **AI forensics** ([`src/lib/check.ts`](src/lib/check.ts)): an LLM reads the message as **untrusted data**, quotes each trick and tags its principle. A message that tries to instruct the AI is itself flagged as a trick.
+2. **AI forensics** ([`src/lib/check.ts`](src/lib/check.ts)): Claude (or a Groq-hosted model when there is no Claude key) reads the message as **untrusted data**, quotes each trick and tags its principle. A message that tries to instruct the AI is itself flagged as a trick.
 3. **Blend:** `risk = max(ai, 0.7·ai + 0.3·rules)`, so rules can raise the score but never lower it. If the AI is down, the rule engine still answers.
 
 > [!TIP]
@@ -172,6 +181,8 @@ We ran **60 labelled real-world messages** (30 scams, 30 genuine bank, OTP, deli
 | **Scams caught** | **30 / 30** (100 % recall) |
 | **Precision** | 93.8 % |
 | **False alarms** | 2, both rated *Be careful*, never *Scam* |
+
+Measured on 12 December 2026 with `gpt-oss-120b`. The set has **not** been rerun with Claude yet, so these numbers say nothing about Claude.
 
 Rerun it yourself: `node scripts/eval.mjs http://localhost:3000`. Test checks are never saved to the Radar.
 
@@ -193,15 +204,25 @@ Rerun it yourself: `node scripts/eval.mjs http://localhost:3000`. Test checks ar
 
 </div>
 
-**AI:** gpt-oss-120b → gpt-oss-20b fallback · Whisper large v3 turbo · vision model &nbsp;|&nbsp; **Threat intel:** OpenPhish, Phishing Army, Google Safe Browsing, URLhaus, MalwareBazaar (each optional) &nbsp;|&nbsp; **On device:** Tesseract.js, jsQR
+**AI:** Claude Opus 5.6 → gpt-oss-120b → gpt-oss-20b → rule engine · Whisper large v3 turbo · vision model &nbsp;|&nbsp; **Threat intel:** OpenPhish, Phishing Army, Google Safe Browsing, URLhaus, MalwareBazaar (each optional) &nbsp;|&nbsp; **On device:** Tesseract.js, jsQR
 
 ## 🚀 Run it locally
 
 ```bash
 npm install
-cp .env.example .env.local     # add GROQ_API_KEY at minimum
+cp .env.example .env.local     # add ANTHROPIC_API_KEY or GROQ_API_KEY
 npm run dev                    # http://localhost:3000
 ```
+
+<details>
+<summary><b>💳 Stripe test mode, with no Stripe account</b></summary>
+
+```bash
+stripe sandbox create --email you@example.com --non-interactive
+```
+
+Put the `secret_key` it prints in `STRIPE_SECRET_KEY`. A sandbox made this way lasts 7 days unless you claim it. Pay with card `4242 4242 4242 4242`, any future date, any CVC. Prices are set in `src/lib/plan-core.ts`, so there is nothing to create in a dashboard.
+</details>
 
 <details>
 <summary><b>📡 Scam Radar database (Supabase)</b></summary>
@@ -254,6 +275,8 @@ node --experimental-strip-types scripts/check-signals.mts
 node --experimental-strip-types scripts/check-bot.mts
 node --experimental-strip-types scripts/check-qr.mts
 node --experimental-strip-types scripts/check-redact.mts
+node --experimental-strip-types scripts/check-paid.mts
+npx next build && node scripts/check-app.mjs   # Claude + Stripe flows against local stand-ins, no keys needed
 node scripts/smoke.mjs http://localhost:3000   # end-to-end against a running server
 node scripts/eval.mjs http://localhost:3000    # 60-message accuracy run
 ```
@@ -282,6 +305,12 @@ node scripts/eval.mjs http://localhost:3000    # 60-message accuracy run
 <sub>HACKSPARK 2026 · FinTech &amp; Business Innovation track</sub>
 
 </div>
+
+## 🗓️ What was built when
+
+- **Before December 2026:** the idea, the first Scam Decoder apps, and the version shown at Colossus 3.0 in November.
+- **11 and 12 December 2026:** this repository, for HACKSPARK 2026.
+- **25 December 2026:** Claude as the main reader, the case file, the Team desk, Stripe test payments, a Next.js security update, and tests for all of it. These additions were written with Claude.
 
 ## 📚 Research
 

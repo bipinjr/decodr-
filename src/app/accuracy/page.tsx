@@ -40,12 +40,13 @@ function Table({ rows, title, sub }: { rows: Row[]; title: string; sub: string }
 export default function AccuracyPage() {
   const s = data.summary as Summary | null;
   const rows = data.results as Row[];
+  const models = [...new Set(rows.map((r) => r.model))].join(", ");
   return (
     <main className="relative isolate mx-auto max-w-7xl overflow-x-clip px-4 pb-24 pt-16 sm:px-6">
       <div className="mesh opacity-40" aria-hidden />
       <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-6xl"><span className="text-gradient">How accurate is DECODR?</span></h1>
       <p className="mt-4 max-w-3xl text-lg text-ink-soft">
-        We ran {s?.total ?? 0} labelled messages through the same check you use: half are real scam patterns from India, half are
+        We ran {s?.total ?? 0} labelled messages through the DECODR check: half are real scam patterns from India, half are
         genuine messages that look similar (bank OTPs, debit alerts, delivery updates, family chats). Every result is listed below,
         right or wrong. &ldquo;Scam&rdquo; and &ldquo;Suspicious&rdquo; both count as a warning.
       </p>
@@ -66,7 +67,7 @@ export default function AccuracyPage() {
             ))}
           </div>
           <p className="mt-4 font-mono text-xs text-ink-soft">
-            Run on {new Date(s.ranAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })} IST. Rerun it yourself: node scripts/eval.mjs
+            Run on {new Date(s.ranAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })} IST, with {models}. That was before Claude joined, and a different model can score differently. Rerun it yourself: node scripts/eval.mjs
           </p>
           <Table rows={rows.filter((r) => r.label === "scam")} title="Scam messages" sub="DECODR should warn on every one of these." />
           <Table rows={rows.filter((r) => r.label === "safe")} title="Genuine messages" sub="DECODR should call these likely safe." />
